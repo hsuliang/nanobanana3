@@ -61,31 +61,17 @@
         <div id="search-results" class="search-results" hidden role="region" aria-label="搜尋結果"></div>
       </div>
 
-      <!-- Personal Settings Panel (Live Prompt Sync) -->
-      <section class="settings-panel" aria-labelledby="settings-heading">
-        <div class="settings-header">
-          <h2 id="settings-heading">
-            <span aria-hidden="true">✨</span> 我的專屬設定
-          </h2>
-          <button type="button" id="reset-settings-btn" class="text-btn" title="重設所有個人設定">重設</button>
-        </div>
-        <p class="settings-hint">輸入一次，全站提示詞自動套用！</p>
-        <div class="settings-field">
-          <label for="setting-style-name">我的樣式名稱（@樣式）</label>
-          <input type="text" id="setting-style-name" placeholder="例如：@ㄚ亮老師" autocomplete="off">
-        </div>
-        <div class="settings-field">
-          <label for="setting-art-style">常用藝術畫風</label>
-          <select id="setting-art-style">
-            <option value="">（保留提示詞預設／自選）</option>
-          </select>
-        </div>
-        <div class="settings-field">
-          <label for="setting-persona">角色定位／特徵備忘</label>
-          <input type="text" id="setting-persona" placeholder="例如：戴眼鏡、親切幽默的國小老師" autocomplete="off">
-        </div>
-        <div class="settings-status" id="settings-status" aria-live="polite"></div>
-      </section>
+      <!-- Compact Personal Settings Trigger (Opens Modal) -->
+      <button type="button" id="open-settings-btn" class="settings-trigger-btn" aria-haspopup="dialog" aria-controls="settings-dialog">
+        <span class="settings-trigger-left">
+          <span class="settings-trigger-icon" aria-hidden="true">✨</span>
+          <span class="settings-trigger-text">
+            <strong>我的專屬設定</strong>
+            <span id="settings-trigger-summary">點此設定 @樣式 與常用畫風</span>
+          </span>
+        </span>
+        <span class="settings-trigger-pill" id="settings-trigger-pill">設定</span>
+      </button>
 
       <!-- Progress Summary -->
       <div class="sidebar-progress">
@@ -124,6 +110,40 @@
       </footer>
     </main>
   </div>
+
+  <!-- Native Personal Settings Dialog (Plan A) -->
+  <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-heading">
+    <div class="settings-dialog-inner">
+      <div class="settings-dialog-header">
+        <div>
+          <h2 id="settings-heading"><span aria-hidden="true">✨</span> 我的專屬設定</h2>
+          <p class="settings-hint">填寫一次，全站所有提示詞自動幫您替換並儲存在本機瀏覽器！</p>
+        </div>
+        <button type="button" id="settings-close-btn" class="lightbox-close" aria-label="關閉設定視窗">✕</button>
+      </div>
+      <div class="settings-dialog-body">
+        <div class="settings-field">
+          <label for="setting-style-name">我的樣式名稱（@樣式）</label>
+          <input type="text" id="setting-style-name" placeholder="例如：@ㄚ亮老師（不輸入 @ 也會自動補上）" autocomplete="off">
+        </div>
+        <div class="settings-field">
+          <label for="setting-art-style">常用藝術畫風（14 種精選）</label>
+          <select id="setting-art-style">
+            <option value="">（保留提示詞預設／自選）</option>
+          </select>
+        </div>
+        <div class="settings-field">
+          <label for="setting-persona">角色定位／招牌特徵備忘（防簡化錨點）</label>
+          <input type="text" id="setting-persona" placeholder="例如：戴黑框眼鏡、穿黑色 A-Liang T 恤的親切老師" autocomplete="off">
+        </div>
+        <div class="settings-status" id="settings-status" aria-live="polite"></div>
+      </div>
+      <div class="settings-dialog-footer">
+        <button type="button" id="reset-settings-btn" class="btn btn-sm btn-secondary">重設全部</button>
+        <button type="button" id="settings-done-btn" class="btn btn-sm btn-primary">✓ 完成並套用</button>
+      </div>
+    </div>
+  </dialog>
 
   <!-- Native Lightbox Dialog -->
   <dialog id="image-lightbox" class="lightbox-dialog" aria-labelledby="lightbox-caption">

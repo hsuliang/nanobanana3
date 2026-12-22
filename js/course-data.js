@@ -591,7 +591,7 @@ window.COURSE_DATA = {
           ],
           images: [
             {
-              src: "assets/images/line-sticker-1.png",
+              src: "assets/images/line-sticker-1.jpg",
               caption: "親師溝通 4×4 專屬 LINE 貼圖生成範例（點擊放大檢視）"
             }
           ]
@@ -771,7 +771,7 @@ window.COURSE_DATA = {
 - 嚴格保持角色的臉部特徵、髮型、比例、服裝與配件完全一致，不可過度簡化走鐘。
 - 不要在圖片上生成任何文字、對話框、頁碼或浮水印。`
               },
-              image: { src: "assets/images/slides-2.png", caption: "簡報內頁角落引導／留白主視覺範例" }
+              image: { src: "assets/images/slides-2.jpg", caption: "簡報內頁角落引導／留白主視覺範例" }
             },
             {
               title: "③ 簡報結束頁外框（感謝聆聽 / Q&A）",
@@ -1068,7 +1068,7 @@ window.COURSE_DATA = {
             }
           ],
           images: [
-            { src: "assets/images/honor-1.png", caption: "專屬 IP 班級集點卡／榮譽獎狀範例" }
+            { src: "assets/images/honor-1.jpg", caption: "專屬 IP 班級集點卡／榮譽獎狀範例" }
           ]
         },
         {
@@ -1145,7 +1145,7 @@ window.COURSE_DATA = {
             }
           ],
           images: [
-            { src: "assets/images/poster-1.png", caption: "免後製直出活動宣傳海報範例" }
+            { src: "assets/images/poster-1.jpg", caption: "免後製直出活動宣傳海報範例" }
           ]
         },
         {
@@ -1171,8 +1171,8 @@ window.COURSE_DATA = {
             }
           ],
           images: [
-            { src: "assets/images/poster-2.png", caption: "社群金句圖卡範例 A" },
-            { src: "assets/images/poster-3.png", caption: "社群金句圖卡範例 B" }
+            { src: "assets/images/poster-2.jpg", caption: "社群金句圖卡範例 A" },
+            { src: "assets/images/poster-3.jpg", caption: "社群金句圖卡範例 B" }
           ]
         },
         {

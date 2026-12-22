@@ -378,67 +378,153 @@ img {
   text-align: center;
 }
 
-/* Personal Settings Panel */
-.settings-panel {
-  background: var(--bg-surface);
-  border: 1.5px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  padding: 12px;
-  box-shadow: var(--shadow-sm);
-}
-.settings-header {
+/* Compact Personal Settings Trigger Button (Sidebar) */
+.settings-trigger-btn {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 2px;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s, background 0.15s, transform 0.12s;
 }
-.settings-header h2 {
-  margin: 0;
-  font-size: 0.88rem;
-  font-weight: 800;
+.settings-trigger-btn:hover {
+  border-color: var(--accent-strong);
+  background: var(--bg-hover);
+  transform: translateY(-1px);
+}
+.settings-trigger-btn.is-configured {
+  border-color: rgba(22, 163, 74, 0.45);
+  background: var(--success-bg);
+}
+.settings-trigger-left {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 9px;
+  min-width: 0;
 }
+.settings-trigger-icon {
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+.settings-trigger-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.settings-trigger-text strong {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+.settings-trigger-text span {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.settings-trigger-btn.is-configured .settings-trigger-text span {
+  color: var(--success);
+  font-weight: 700;
+}
+.settings-trigger-pill {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+.settings-trigger-btn.is-configured .settings-trigger-pill {
+  background: var(--success);
+  color: #FFFFFF;
+}
+
+/* Native Personal Settings Modal Dialog */
+.settings-dialog {
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  width: min(92vw, 480px);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+.settings-dialog::backdrop {
+  background: rgba(10, 12, 16, 0.6);
+  backdrop-filter: blur(4px);
+}
+.settings-dialog-inner {
+  display: flex;
+  flex-direction: column;
+}
+.settings-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  background: var(--bg-surface-alt);
+  border-bottom: 1px solid var(--border);
+}
+.settings-dialog-header h2 {
+  margin: 0 0 4px;
+  font-size: 1.08rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.settings-dialog-body {
+  padding: 18px 20px;
+}
+.settings-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-surface-alt);
+}
+
+/* Personal Settings Fields */
 .settings-hint {
-  margin: 0 0 10px;
-  font-size: 0.76rem;
+  margin: 0;
+  font-size: 0.8rem;
   color: var(--text-muted);
 }
-.text-btn {
-  border: none;
-  background: transparent;
-  color: var(--accent-deep);
-  font-size: 0.76rem;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 2px 6px;
-  border-radius: 6px;
-}
-.text-btn:hover {
-  background: var(--accent-soft);
-}
 .settings-field {
-  margin-bottom: 8px;
+  margin-bottom: 13px;
 }
 .settings-field:last-of-type {
   margin-bottom: 0;
 }
 .settings-field label {
   display: block;
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--text-secondary);
-  margin-bottom: 3px;
+  margin-bottom: 5px;
 }
 .settings-field input,
 .settings-field select {
   width: 100%;
-  padding: 7px 9px;
+  padding: 9px 11px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid var(--border-strong);
   background: var(--bg-page);
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .settings-field input:focus,
@@ -448,11 +534,11 @@ img {
   box-shadow: 0 0 0 3px var(--accent-ring);
 }
 .settings-status {
-  margin-top: 7px;
-  font-size: 0.73rem;
+  margin-top: 10px;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--success);
-  min-height: 16px;
+  min-height: 18px;
 }
 
 /* Progress Bar */
@@ -1210,18 +1296,22 @@ img {
   box-shadow: var(--shadow-md);
 }
 .example-img-btn {
-  display: block;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   width: 100%;
-  padding: 0;
+  padding: 8px;
   border: none;
-  background: transparent;
+  background: var(--bg-surface-alt);
   cursor: zoom-in;
 }
 .example-img-btn img {
-  width: 100%;
-  max-height: 360px;
+  width: auto;
+  max-width: 100%;
+  max-height: 380px;
+  height: auto;
   object-fit: contain;
-  background: var(--bg-surface-alt);
+  border-radius: 6px;
 }
 .example-figure figcaption {
   padding: 8px 12px;
@@ -1437,8 +1527,10 @@ img {
   background: var(--bg-page);
 }
 .lightbox-stage img {
+  max-width: 100%;
   max-height: 78vh;
   width: auto;
+  height: auto;
   border-radius: var(--radius-sm);
 }
 

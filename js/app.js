@@ -62,6 +62,12 @@
     searchInput: document.getElementById("global-search"),
     searchClearBtn: document.getElementById("search-clear-btn"),
     searchResults: document.getElementById("search-results"),
+    openSettingsBtn: document.getElementById("open-settings-btn"),
+    settingsTriggerSummary: document.getElementById("settings-trigger-summary"),
+    settingsTriggerPill: document.getElementById("settings-trigger-pill"),
+    settingsDialog: document.getElementById("settings-dialog"),
+    settingsCloseBtn: document.getElementById("settings-close-btn"),
+    settingsDoneBtn: document.getElementById("settings-done-btn"),
     settingStyleName: document.getElementById("setting-style-name"),
     settingArtStyle: document.getElementById("setting-art-style"),
     settingPersona: document.getElementById("setting-persona"),
@@ -169,8 +175,25 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Sidebar Settings Panel
+  // Personal Settings Modal (Plan A)
   // ---------------------------------------------------------------------------
+  function openSettingsDialog() {
+    if (typeof el.settingsDialog.showModal === "function") {
+      el.settingsDialog.showModal();
+    } else {
+      el.settingsDialog.setAttribute("open", "");
+    }
+    el.settingStyleName.focus();
+  }
+
+  function closeSettingsDialog() {
+    if (typeof el.settingsDialog.close === "function") {
+      el.settingsDialog.close();
+    } else {
+      el.settingsDialog.removeAttribute("open");
+    }
+  }
+
   function initSettingsPanel() {
     // Populate art styles dropdown
     DATA.artStyles.forEach((style) => {
@@ -200,6 +223,19 @@
     el.settingArtStyle.addEventListener("change", onSettingChange);
     el.settingPersona.addEventListener("input", onSettingChange);
 
+    el.openSettingsBtn.addEventListener("click", () => {
+      closeMobileSidebar();
+      openSettingsDialog();
+    });
+    el.settingsCloseBtn.addEventListener("click", closeSettingsDialog);
+    el.settingsDoneBtn.addEventListener("click", () => {
+      closeSettingsDialog();
+      showToast("✨ 個人專屬設定已套用至全站提示詞！");
+    });
+    el.settingsDialog.addEventListener("click", (e) => {
+      if (e.target === el.settingsDialog) closeSettingsDialog();
+    });
+
     el.resetSettingsBtn.addEventListener("click", () => {
       state.settings = { styleName: "", artStyleId: "", persona: "" };
       el.settingStyleName.value = "";
@@ -217,12 +253,20 @@
     const parts = [];
     const handle = formatStyleHandle(state.settings.styleName);
     const art = getSelectedArtStyle();
-    if (handle) parts.push(`樣式 ${handle}`);
-    if (art) parts.push(`畫風「${art.name}」`);
-    if (state.settings.persona) parts.push("已設定角色特徵");
-    el.settingsStatus.textContent = parts.length
+    if (handle) parts.push(handle);
+    if (art) parts.push(art.name);
+    if (state.settings.persona) parts.push("已設角色特徵");
+
+    const configured = parts.length > 0;
+    el.settingsStatus.textContent = configured
       ? `✓ 全站即時套用中：${parts.join("・")}`
-      : "";
+      : "目前為預設範本（填寫後會自動替換全站提示詞）";
+
+    el.openSettingsBtn.classList.toggle("is-configured", configured);
+    el.settingsTriggerSummary.textContent = configured
+      ? parts.join("・")
+      : "點此設定 @樣式 與常用畫風";
+    el.settingsTriggerPill.textContent = configured ? "已套用" : "設定";
   }
 
   // ---------------------------------------------------------------------------
@@ -399,6 +443,13 @@
   // Registry of currently rendered prompt cards for live updates
   let activePromptRegistry = new Map();
 
+  function promptSupportsSettings(promptObj) {
+    const t = promptObj.text || "";
+    if (promptObj.usesArtStyle || promptObj.usesPersona) return true;
+    if (/@(?:你的IP樣式名稱|你的樣式名稱|樣式名稱)/.test(t)) return true;
+    return STYLE_PLACEHOLDERS.some((ph) => t.includes(ph));
+  }
+
   function renderPromptCard(promptObj) {
     const pid = promptObj.id;
     activePromptRegistry.set(pid, promptObj);
@@ -406,6 +457,7 @@
     const { html, synced, placeholders } = resolvePromptText(promptObj);
     const savedMap = state.promptInputs[pid] || {};
     const isEditing = state.customOverrides[pid] !== undefined;
+    const canConfigure = promptSupportsSettings(promptObj);
 
     const fieldsHTML =
       !isEditing && placeholders.length > 0
@@ -439,6 +491,11 @@
             ${synced ? `<span class="prompt-synced-tag" data-synced-badge>已套用個人設定</span>` : `<span class="prompt-synced-tag" data-synced-badge hidden>已套用個人設定</span>`}
           </div>
           <div class="prompt-actions">
+            ${
+              canConfigure
+                ? `<button type="button" class="prompt-btn" data-open-settings="true" title="設定 @樣式名稱 與常用畫風">⚙️ 專屬設定</button>`
+                : ""
+            }
             <button type="button" class="prompt-btn" data-action="toggle-edit" data-prompt-id="${pid}">
               ${isEditing ? "檢視模式" : "自由編輯"}
             </button>
@@ -1113,6 +1170,12 @@
       const toggleUnitBtn = e.target.closest("[data-toggle-unit]");
       if (toggleUnitBtn) {
         toggleUnitDone(toggleUnitBtn.getAttribute("data-toggle-unit"));
+        return;
+      }
+
+      // Open personal settings modal from any quick button
+      if (e.target.closest("[data-open-settings]")) {
+        openSettingsDialog();
         return;
       }
 
