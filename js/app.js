@@ -69,6 +69,7 @@
     settingsCloseBtn: document.getElementById("settings-close-btn"),
     settingsDoneBtn: document.getElementById("settings-done-btn"),
     settingStyleName: document.getElementById("setting-style-name"),
+    settingStyleError: document.getElementById("setting-style-error"),
     settingArtStyle: document.getElementById("setting-art-style"),
     settingPersona: document.getElementById("setting-persona"),
     resetSettingsBtn: document.getElementById("reset-settings-btn"),
@@ -128,9 +129,16 @@
     return ok;
   }
 
+  function isValidStyleName(raw) {
+    const trimmed = (raw || "").trim();
+    if (!trimmed) return true;
+    const bare = trimmed.startsWith("@") ? trimmed.slice(1) : trimmed;
+    return /^[A-Za-z0-9_-]+$/.test(bare);
+  }
+
   function formatStyleHandle(raw) {
     const trimmed = (raw || "").trim();
-    if (!trimmed) return "";
+    if (!trimmed || !isValidStyleName(trimmed)) return "";
     return trimmed.startsWith("@") ? trimmed : "@" + trimmed;
   }
 
@@ -207,7 +215,18 @@
     updateSettingsStatus();
 
     const onSettingChange = () => {
-      state.settings.styleName = el.settingStyleName.value.trim();
+      const rawStyle = el.settingStyleName.value.trim();
+      const valid = isValidStyleName(rawStyle);
+      el.settingStyleName.classList.toggle("is-invalid", !valid);
+      if (!valid) {
+        el.settingStyleError.textContent = "⚠️ 樣式名稱僅限英文字母、數字、連字號（-）或底線（_），例如 @aliang-style";
+        el.settingStyleError.hidden = false;
+      } else {
+        el.settingStyleError.hidden = true;
+        el.settingStyleError.textContent = "";
+      }
+
+      state.settings.styleName = valid ? rawStyle : "";
       state.settings.artStyleId = el.settingArtStyle.value;
       state.settings.persona = el.settingPersona.value.trim();
       saveJSON(STORAGE_KEYS.SETTINGS, state.settings);
@@ -226,6 +245,11 @@
     });
     el.settingsCloseBtn.addEventListener("click", closeSettingsDialog);
     el.settingsDoneBtn.addEventListener("click", () => {
+      if (!isValidStyleName(el.settingStyleName.value)) {
+        el.settingStyleName.focus();
+        showToast("⚠️ 樣式名稱必須使用英文，請修改後再套用");
+        return;
+      }
       closeSettingsDialog();
       showToast("✨ 個人專屬設定已套用至全站提示詞！");
     });
@@ -236,6 +260,8 @@
     el.resetSettingsBtn.addEventListener("click", () => {
       state.settings = { styleName: "", artStyleId: "", persona: "" };
       el.settingStyleName.value = "";
+      el.settingStyleName.classList.remove("is-invalid");
+      el.settingStyleError.hidden = true;
       el.settingArtStyle.value = "";
       el.settingPersona.value = "";
       saveJSON(STORAGE_KEYS.SETTINGS, state.settings);

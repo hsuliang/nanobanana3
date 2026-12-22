@@ -96,8 +96,9 @@
       </div>
       <div class="settings-dialog-body">
         <div class="settings-field">
-          <label for="setting-style-name">我的樣式名稱（@樣式）</label>
-          <input type="text" id="setting-style-name" placeholder="例如：@ㄚ亮老師（不輸入 @ 也會自動補上）" autocomplete="off">
+          <label for="setting-style-name">我的樣式名稱（@樣式，限英文）</label>
+          <input type="text" id="setting-style-name" placeholder="例如：@aliang-style（僅限英文字母、數字、- 或 _）" autocomplete="off" spellcheck="false">
+          <div class="settings-field-error" id="setting-style-error" role="alert" hidden></div>
         </div>
         <div class="settings-field">
           <label for="setting-art-style">常用藝術畫風（14 種精選）</label>

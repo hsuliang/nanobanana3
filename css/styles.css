@@ -533,6 +533,19 @@ img {
   border-color: var(--accent-strong);
   box-shadow: 0 0 0 3px var(--accent-ring);
 }
+.settings-field input.is-invalid {
+  border-color: #DC2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+}
+.settings-field-error {
+  margin-top: 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #DC2626;
+}
+[data-theme="dark"] .settings-field-error {
+  color: #F87171;
+}
 .settings-status {
   margin-top: 10px;
   font-size: 0.8rem;
