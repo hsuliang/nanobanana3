@@ -282,16 +282,29 @@ img {
   flex-direction: column;
   min-width: 0;
 }
-.brand-text strong {
+.brand-text strong,
+.brand-title-link {
   font-size: 1.02rem;
   font-weight: 800;
   line-height: 1.25;
   letter-spacing: -0.01em;
+  color: var(--text-primary);
+  text-decoration: none;
 }
-.brand-text span {
+.brand-title-link:hover {
+  text-decoration: none;
+  color: var(--accent-deep);
+}
+.brand-text span,
+.brand-sub-link {
   font-size: 0.78rem;
   color: var(--text-muted);
-  font-weight: 600;
+  font-weight: 700;
+  text-decoration: none;
+}
+.brand-sub-link:hover {
+  color: var(--accent-deep);
+  text-decoration: underline;
 }
 
 /* Search Box */
@@ -716,6 +729,16 @@ img {
   color: var(--text-on-accent);
   padding: 4px 12px;
   border-radius: var(--radius-pill);
+  text-decoration: none;
+}
+.hero-kicker--link:hover {
+  background: #FFCC1A;
+  text-decoration: none;
+}
+.hero-sub-badge {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
 }
 .poster-title {
   margin: 0;
@@ -1344,48 +1367,57 @@ img {
   background: #FFCC1A;
 }
 
-/* Inline Placeholder Inputs Bar */
+/* Inline Placeholder Inputs Bar (Strict Aligned 2-Column Grid) */
 .prompt-fields {
-  padding: 10px 14px 12px;
+  padding: 12px 14px 14px;
   background: var(--bg-surface);
   border-bottom: 1px dashed var(--border);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 .prompt-fields-hint {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
   font-weight: 600;
 }
 .prompt-fields-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  align-items: end;
 }
 .prompt-field-item {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  flex: 1 1 200px;
-  min-width: 170px;
+  gap: 4px;
+  min-width: 0;
 }
 .prompt-field-item label {
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--accent-deep);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .prompt-field-item input {
-  padding: 5px 9px;
-  border-radius: 6px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 7px;
   border: 1px solid var(--border-strong);
   background: var(--bg-page);
-  font-size: 0.82rem;
+  font-size: 0.84rem;
 }
 .prompt-field-item input:focus {
   outline: none;
   border-color: var(--accent-strong);
   box-shadow: 0 0 0 2px var(--accent-ring);
+}
+@media (max-width: 640px) {
+  .prompt-fields-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .prompt-body {

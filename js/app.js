@@ -590,10 +590,11 @@
         <div class="poster-card">
           <div class="poster-copy">
             <div class="poster-brand-row">
-              <span class="brand-logo-pill brand-logo-pill--sm" aria-hidden="true">
-                <img src="assets/images/logo.png" alt="">
-              </span>
-              <span class="hero-kicker">ㄚ亮笑長練功坊製作・Nano Banana 3 全功能實戰</span>
+              <a href="https://52hal.cc/al" class="brand-logo-pill brand-logo-pill--sm" target="_blank" rel="noopener noreferrer" aria-label="前往ㄚ亮笑長練功坊">
+                <img src="assets/images/logo.png" alt="ㄚ亮笑長練功坊 Logo">
+              </a>
+              <a href="https://52hal.cc/al" class="hero-kicker hero-kicker--link" target="_blank" rel="noopener noreferrer">ㄚ亮笑長練功坊製作 ↗</a>
+              <span class="hero-sub-badge">Nano Banana 3 全功能實戰</span>
             </div>
 
             <h1 class="poster-title">${escapeHTML(DATA.meta.title)}</h1>

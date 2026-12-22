@@ -205,12 +205,12 @@ window.COURSE_DATA = {
               fields: [
                 {
                   token: "[臉部特徵]",
-                  label: "臉型、髮型、眼鏡款式、招牌笑容與眼神特徵（選填）",
+                  label: "面貌特徵（選填）",
                   defaultValue: "照片中原本的臉型、髮型、眼鏡與親切笑容神韻"
                 },
                 {
                   token: "[藝術風格]",
-                  label: "藝術風格：可在專屬設定選擇，亦可自訂",
+                  label: "藝術風格（可於專屬設定選擇）",
                   defaultValue: "皮克斯 3D 動畫風格（或日系溫暖水彩手繪風）",
                   syncWith: "artStyle"
                 },
@@ -227,7 +227,7 @@ window.COURSE_DATA = {
                 },
                 {
                   token: "[專屬道具]",
-                  label: "專屬道具：選填",
+                  label: "專屬道具（選填）",
                   defaultValue: "無特別指定（依角色定位自然搭配）"
                 },
                 {
@@ -684,7 +684,7 @@ window.COURSE_DATA = {
               fields: [
                 {
                   token: "[角色與畫風設定]",
-                  label: "角色與畫風（可至專屬設定填入 @樣式 或自訂）",
+                  label: "角色與畫風（可套用專屬設定）",
                   defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快",
                   syncWith: "styleOrArt"
                 }
@@ -888,7 +888,7 @@ window.COURSE_DATA = {
                 id: "p-slides-cover",
                 usesStyleBlock: true,
                 fields: [
-                  { token: "[角色與畫風設定]", label: "角色與畫風（可至專屬設定填入 @樣式 或自訂）", defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快", syncWith: "styleOrArt" },
+                  { token: "[角色與畫風設定]", label: "角色與畫風（可套用專屬設定）", defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快", syncWith: "styleOrArt" },
                   { token: "[填入課程／章節標題]", label: "課程／章節大標題", defaultValue: "奈米香蕉本事大" },
                   { token: "[填入副標題]", label: "副標題", defaultValue: "Nano Banana 3 全功能實戰｜第 1 單元" }
                 ],
@@ -913,7 +913,7 @@ window.COURSE_DATA = {
                 id: "p-slides-inner",
                 usesStyleBlock: true,
                 fields: [
-                  { token: "[角色與畫風設定]", label: "角色與畫風（可至專屬設定填入 @樣式 或自訂）", defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快", syncWith: "styleOrArt" },
+                  { token: "[角色與畫風設定]", label: "角色與畫風（可套用專屬設定）", defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快", syncWith: "styleOrArt" },
                   { token: "[角色位置]", label: "角色放置位置", defaultValue: "右側" },
                   { token: "[動作與道具]", label: "角色動作與道具", defaultValue: "微笑指向另一側、手持平板示意" }
                 ],
@@ -938,7 +938,7 @@ window.COURSE_DATA = {
                 id: "p-slides-end",
                 usesStyleBlock: true,
                 fields: [
-                  { token: "[角色與畫風設定]", label: "角色與畫風（可至專屬設定填入 @樣式 或自訂）", defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快", syncWith: "styleOrArt" },
+                  { token: "[角色與畫風設定]", label: "角色與畫風（可套用專屬設定）", defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快", syncWith: "styleOrArt" },
                   { token: "[填入結束標題]", label: "結束頁大標題", defaultValue: "感謝聆聽，歡迎提問！" },
                   { token: "[填入副標題]", label: "結尾小語", defaultValue: "有任何想法都歡迎一起交流～" }
                 ],
@@ -965,7 +965,7 @@ window.COURSE_DATA = {
                 id: "p-slides-blank",
                 usesStyleBlock: true,
                 fields: [
-                  { token: "[畫風設定]", label: "畫風設定（可至專屬設定填入 @樣式 或自訂）", defaultValue: "現代溫暖教育插畫風，簡潔線條與暖色點綴", syncWith: "styleOrArt" }
+                  { token: "[畫風設定]", label: "畫風設定（可套用專屬設定）", defaultValue: "現代溫暖教育插畫風，簡潔線條與暖色點綴", syncWith: "styleOrArt" }
                 ],
                 text: `生成一張 16:9 橫式「簡報純空白外框模板」，平面正面滿版設計，整體背景色系、線條質感與角落裝飾完全依據下方樣式設定延伸。
 
@@ -998,7 +998,7 @@ window.COURSE_DATA = {
               label: "4×4 透明背景角色動作插圖表提示詞",
               usesStyleBlock: true,
               fields: [
-                { token: "[角色與畫風設定]", label: "角色與畫風（可至專屬設定填入 @樣式 或自訂）", defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快", syncWith: "styleOrArt" }
+                { token: "[角色與畫風設定]", label: "角色與畫風（可套用專屬設定）", defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快", syncWith: "styleOrArt" }
               ],
               text: `生成一張 1:1 正方形、完全透明背景（或單一純色底）的「簡報常用角色插圖集（16 款，4×4 排列）」，包含同一個角色的 16 個全身教學與簡報高頻動作。
 
@@ -1066,7 +1066,7 @@ window.COURSE_DATA = {
               usesArtStyle: true,
               usesStyleBlock: true,
               fields: [
-                { token: "[IP角色樣式]", label: "IP 角色樣式（可至專屬設定填入 @樣式）", defaultValue: "@my-style（或自行描述角色外觀）", syncWith: "style" },
+                { token: "[IP角色樣式]", label: "IP 角色樣式", defaultValue: "@my-style（或自行描述角色外觀）", syncWith: "style" },
                 { token: "[整體視覺風格]", label: "藝術風格：可在專屬設定選擇，亦可自訂", defaultValue: "極簡手繪塗鴉風", syncWith: "artStyle" },
                 { token: "[主色與強調色]", label: "主色／強調色", defaultValue: "白底＋亮橘色 #F25C2A 點綴" },
                 { token: "[標題字體樣式]", label: "標題字體與樣式", defaultValue: "漫畫粗字（白字＋黑邊＋強調色底）" },
@@ -1137,8 +1137,8 @@ window.COURSE_DATA = {
               label: "短文本四格漫畫提示詞",
               usesStyleBlock: true,
               fields: [
-                { token: "[角色與畫風設定]", label: "角色與畫風（可至專屬設定填入 @樣式 或自訂）", defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快", syncWith: "styleOrArt" },
-                { token: "[教學素材內容]", label: "短文本內容（若直接上傳附件可免填）", defaultValue: "請直接讀取我上傳的附件內容並改編為四格漫畫" }
+                { token: "[角色與畫風設定]", label: "角色與畫風（可套用專屬設定）", defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快", syncWith: "styleOrArt" },
+                { token: "[教學素材內容]", label: "短文本內容（上傳附件可免填）", defaultValue: "請直接讀取我上傳的附件內容並改編為四格漫畫" }
               ],
               text: `請閱讀以下教學素材（或我上傳的附件檔案），將其改編為生動好懂的「四格漫畫（起、承、轉、合）」，並直接幫我生成一張 3:4 直式繁體中文四格漫畫海報。
 
@@ -1174,8 +1174,8 @@ window.COURSE_DATA = {
               label: "長文本拆解評估提示詞",
               usesStyleBlock: true,
               fields: [
-                { token: "[長文本內容]", label: "長文本內容（若直接上傳附件可免填）", defaultValue: "請直接讀取我上傳的附件教材內容進行評估與拆解" },
-                { token: "[角色與畫風設定]", label: "角色與畫風（可至專屬設定填入 @樣式 或自訂）", defaultValue: "現代溫暖教育插畫風", syncWith: "styleOrArt" }
+                { token: "[長文本內容]", label: "長文本內容（上傳附件可免填）", defaultValue: "請直接讀取我上傳的附件教材內容進行評估與拆解" },
+                { token: "[角色與畫風設定]", label: "角色與畫風（可套用專屬設定）", defaultValue: "現代溫暖教育插畫風", syncWith: "styleOrArt" }
               ],
               text: `我有一份篇幅較長的教學素材（如下或見上傳的附件檔案），如果硬塞進單張四格漫畫，可能會字太多或刪掉重點。請你先不要出圖，幫我完成以下評估與規劃：
 
@@ -1205,8 +1205,8 @@ window.COURSE_DATA = {
               label: "角色導覽式重點懶人包提示詞",
               usesStyleBlock: true,
               fields: [
-                { token: "[角色與畫風設定]", label: "角色與畫風（可至專屬設定填入 @樣式 或自訂）", defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快", syncWith: "styleOrArt" },
-                { token: "[重點素材內容]", label: "規則、步驟或重點文字（若上傳附件讓 AI 精煉可免填）", defaultValue: "請直接讀取我上傳的附件檔案，幫我自動精煉出 1 個大標題與 3～5 個最核心的條列重點" }
+                { token: "[角色與畫風設定]", label: "角色與畫風（可套用專屬設定）", defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快", syncWith: "styleOrArt" },
+                { token: "[重點素材內容]", label: "重點文字（上傳附件可免填）", defaultValue: "請直接讀取我上傳的附件檔案，幫我自動精煉出 1 個大標題與 3～5 個最核心的條列重點" }
               ],
               text: `請閱讀以下教學素材（或直接分析我上傳的附件檔案），幫我精煉重點並直接生成一張 3:4 直式「角色導覽式資訊圖表／重點懶人包」海報，背景色系與視覺質感完全依據下方樣式設定延伸。
 
@@ -1256,7 +1256,7 @@ window.COURSE_DATA = {
               label: "集點卡／榮譽獎狀提示詞",
               usesStyleBlock: true,
               fields: [
-                { token: "[角色與畫風設定]", label: "角色與畫風（可至專屬設定填入 @樣式 或自訂）", defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快", syncWith: "styleOrArt" },
+                { token: "[角色與畫風設定]", label: "角色與畫風（可套用專屬設定）", defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快", syncWith: "styleOrArt" },
                 { token: "[填入標題]", label: "集點卡／獎狀大標題", defaultValue: "閱讀小達人集點卡" }
               ],
               text: `生成一張 4:3 橫式「班級榮譽集點卡／獎勵獎狀」平面設計圖，整體配色、線條與邊框裝飾完全依據下方樣式設定延伸，並保持清爽留白以適合列印與手寫蓋章。
@@ -1288,7 +1288,7 @@ window.COURSE_DATA = {
               label: "2×2 教室佈告欄裝飾插圖集提示詞",
               usesStyleBlock: true,
               fields: [
-                { token: "[角色與畫風設定]", label: "角色與畫風（可至專屬設定填入 @樣式 或自訂）", defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快", syncWith: "styleOrArt" }
+                { token: "[角色與畫風設定]", label: "角色與畫風（可套用專屬設定）", defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快", syncWith: "styleOrArt" }
               ],
               text: `生成一張 1:1 正方形、完全透明背景的「教室佈告欄裝飾插圖集（2×2 四宮格排列）」，包含同一個角色的 4 個全身動作，方便老師列印護貝剪裁使用。
 
@@ -1338,7 +1338,7 @@ window.COURSE_DATA = {
               label: "3:4 活動宣傳海報提示詞",
               usesStyleBlock: true,
               fields: [
-                { token: "[角色與畫風設定]", label: "角色與畫風（可至專屬設定填入 @樣式 或自訂）", defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快", syncWith: "styleOrArt" },
+                { token: "[角色與畫風設定]", label: "角色與畫風（可套用專屬設定）", defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快", syncWith: "styleOrArt" },
                 { token: "[填入活動名稱]", label: "活動名稱", defaultValue: "班親會暨教學分享日" },
                 { token: "[填入日期]", label: "活動日期", defaultValue: "12月28日（六）" },
                 { token: "[填入時間]", label: "活動時間", defaultValue: "09:30 - 11:30" },
@@ -1378,7 +1378,7 @@ window.COURSE_DATA = {
               label: "1:1 社群金句圖卡提示詞",
               usesStyleBlock: true,
               fields: [
-                { token: "[角色與畫風設定]", label: "角色與畫風（可至專屬設定填入 @樣式 或自訂）", defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快", syncWith: "styleOrArt" },
+                { token: "[角色與畫風設定]", label: "角色與畫風（可套用專屬設定）", defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快", syncWith: "styleOrArt" },
                 { token: "[填入你的金句]", label: "金句內容", defaultValue: "慢一點沒關係，最重要的是每天都在前進！" }
               ],
               text: `生成一張 1:1 正方形「教育金句／班級小提醒社群圖卡」，平面正面滿版設計，背景與視覺質感完全依據下方樣式設定延伸。
@@ -1525,7 +1525,7 @@ window.COURSE_DATA = {
                   { token: "[圖片用途]", label: "圖片用途", defaultValue: "簡報內頁配圖" },
                   { token: "[角色參考來源]", label: "角色外觀參考", defaultValue: "我上傳的角色三視圖母圖", syncWith: "style" },
                   { token: "[風格參考來源]", label: "整體風格參考", defaultValue: "我上傳的純空白外框模板圖" },
-                  { token: "[畫面內容需求]", label: "畫面動作、情境與文字需求", defaultValue: "角色站在畫面右側微笑指向左側留白區，無多餘文字" }
+                  { token: "[畫面內容需求]", label: "畫面動作與內容", defaultValue: "角色站在畫面右側微笑指向左側留白區，無多餘文字" }
                 ],
                 text: `請幫我生成一張 [圖片比例] 的「[圖片用途]」。
 
@@ -1545,7 +1545,7 @@ window.COURSE_DATA = {
                 label: "防簡化文字錨點（貼在任何提示詞的一致性規範區塊）",
                 usesPersona: true,
                 fields: [
-                  { token: "[角色招牌特徵]", label: "2～3 個角色獨有招牌特徵", defaultValue: "黑框眼鏡、耳罩式耳機與黑色 T 恤上的專屬標誌", syncWith: "persona" }
+                  { token: "[角色招牌特徵]", label: "角色招牌特徵", defaultValue: "黑框眼鏡、耳罩式耳機與黑色 T 恤上的專屬標誌", syncWith: "persona" }
                 ],
                 text: `【一致性規範（防簡化錨點）】
 - 必須完整保留角色的招牌特徵：[角色招牌特徵]。
@@ -1561,8 +1561,8 @@ window.COURSE_DATA = {
                 usesStyleBlock: true,
                 fields: [
                   { token: "[原始母圖參考]", label: "原始母圖／@樣式", defaultValue: "我上傳的原始三視圖母圖", syncWith: "style" },
-                  { token: "[原本動作與版面]", label: "保留的動作與版面需求", defaultValue: "維持原本指定的動作與構圖排版" },
-                  { token: "[需要修正的細節]", label: "剛才跑掉需要修正的地方", defaultValue: "臉部神韻、頭身比例與服裝細節" }
+                  { token: "[原本動作與版面]", label: "保留的動作與版面", defaultValue: "維持原本指定的動作與構圖排版" },
+                  { token: "[需要修正的細節]", label: "需修正的細節", defaultValue: "臉部神韻、頭身比例與服裝細節" }
                 ],
                 text: `請「忽略剛才生成的版本」，重新嚴格依據我提供的原始參考圖 [原始母圖參考] 繪製。
 
