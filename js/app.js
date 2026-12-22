@@ -603,15 +603,24 @@
             <ul class="poster-highlights">
               <li>
                 <span class="hl-icon" aria-hidden="true">🧑‍🎨</span>
-                <span><strong>專屬 IP 樣式庫</strong>：從自畫像到三視圖，角色跨場景不走鐘</span>
+                <div class="hl-body">
+                  <strong>專屬 IP 樣式庫</strong>
+                  <span>從自畫像到三視圖，角色跨場景不走鐘</span>
+                </div>
               </li>
               <li>
                 <span class="hl-icon" aria-hidden="true">🛠️</span>
-                <span><strong>編輯器五大神器</strong>：一鍵改字、換風、局部選取、擴圖與擦除</span>
+                <div class="hl-body">
+                  <strong>編輯器五大神器</strong>
+                  <span>一鍵改字、換風、局部選取、擴圖與擦除</span>
+                </div>
               </li>
               <li>
                 <span class="hl-icon" aria-hidden="true">🎁</span>
-                <span><strong>六大教學延伸應用</strong>：貼圖、Reels、簡報、四格漫畫、榮譽卡與海報</span>
+                <div class="hl-body">
+                  <strong>六大教學延伸應用</strong>
+                  <span>貼圖、Reels、簡報、四格漫畫、榮譽卡與海報</span>
+                </div>
               </li>
             </ul>
 

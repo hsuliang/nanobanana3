@@ -816,22 +816,33 @@ img {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 .poster-highlights li {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  font-size: 0.94rem;
+  gap: 11px;
+  font-size: 0.93rem;
   color: var(--text-secondary);
   line-height: 1.5;
 }
-.poster-highlights strong {
+.hl-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.hl-body strong {
   color: var(--text-primary);
+  font-size: 0.96rem;
+  line-height: 1.3;
+}
+.hl-body span {
+  text-wrap: pretty;
 }
 .hl-icon {
-  font-size: 1.15rem;
-  line-height: 1.4;
+  font-size: 1.2rem;
+  line-height: 1.35;
   flex-shrink: 0;
 }
 .poster-meta-bar {
@@ -1164,11 +1175,13 @@ img {
   font-size: clamp(1.4rem, 2.6vw, 1.85rem);
   font-weight: 900;
   line-height: 1.3;
+  text-wrap: balance;
 }
 .unit-header p {
   margin: 0;
   color: var(--text-secondary);
   font-size: 0.96rem;
+  text-wrap: balance;
 }
 
 /* Section Jump Pills */
@@ -1223,6 +1236,7 @@ img {
   display: flex;
   align-items: center;
   gap: 8px;
+  text-wrap: balance;
 }
 
 /* Callout */
@@ -1233,6 +1247,7 @@ img {
   border-left: 4px solid var(--info);
   background: var(--info-bg);
   font-size: 0.9rem;
+  text-wrap: pretty;
 }
 .callout--warning {
   border-left-color: var(--warning);
@@ -1308,6 +1323,7 @@ img {
   margin-bottom: 7px;
   font-size: 0.93rem;
   color: var(--text-primary);
+  text-wrap: pretty;
 }
 
 /* Action Links Row */

@@ -762,7 +762,7 @@ window.COURSE_DATA = {
       icon: "🎬",
       title: "延伸應用～簡易 Reels 創作",
       shortTitle: "簡易 Reels 短影音",
-      subtitle: "從分鏡腳本、9:16 首幀圖、Google Flow 圖生影到配音與 Canva 3 分鐘組裝",
+      subtitle: "從分鏡腳本、9:16 首幀圖、Google Flow 生影到配音與 Canva 組裝",
       badge: "延伸應用 2",
       sections: [
         {
@@ -876,7 +876,7 @@ window.COURSE_DATA = {
       icon: "👌",
       title: "延伸應用～專屬教學簡報",
       shortTitle: "專屬簡報模板",
-      subtitle: "三步完成 16:9 空白簡報四件套、4×4 透明動作插圖表，外加彩蛋全自動簡報設計師",
+      subtitle: "三步完成 16:9 簡報外框四件套、4×4 動作插圖表，附全自動簡報設計師",
       badge: "延伸應用 3",
       sections: [
         {
@@ -1327,7 +1327,7 @@ window.COURSE_DATA = {
       icon: "📢",
       title: "延伸應用～海報 / 通知 / 社群",
       shortTitle: "海報與社群圖卡",
-      subtitle: "免後製直出活動海報、IG/FB 知識金句圖卡，還附上 10 句爆笑厭世金句一鍵套用",
+      subtitle: "免後製直出活動海報與社群金句圖卡，再附 10 句厭世金句一鍵套用",
       badge: "延伸應用 6",
       sections: [
         {
@@ -1425,7 +1425,7 @@ window.COURSE_DATA = {
       icon: "⛽",
       title: "附錄／資源：Skill、畫風庫與穩定度心法",
       shortTitle: "附錄與 14 種畫風庫",
-      subtitle: "ㄚ亮現成 Gemini Skill 下載、14 種精選藝術風格一鍵套用，以及角色穩定度升級 4 大做法",
+      subtitle: "現成 Gemini Skill 下載、14 種畫風庫一鍵套用，以及角色穩定度 4 大心法",
       badge: "工具百寶箱",
       sections: [
         {
