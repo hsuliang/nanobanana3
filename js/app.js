@@ -630,7 +630,7 @@
               <button type="button" class="btn btn-secondary" data-open-settings="true">
                 ⚙️ ${handle ? `專屬樣式：${escapeHTML(handle)}` : "設定我的 @樣式"}
               </button>
-              <a href="#appendix#appendix-styles" class="btn btn-secondary" data-internal="appendix#appendix-styles">🎨 14 種畫風庫</a>
+              <a href="#appendix#appendix-styles" class="btn btn-secondary" data-internal="appendix#appendix-styles">🎨 15 種畫風庫</a>
             </div>
 
             <div class="poster-meta-bar">
@@ -981,7 +981,7 @@
     DATA.artStyles.forEach((st) => {
       items.push({
         title: `🎨 ${st.name}`,
-        meta: "附錄・14 種藝術風格庫",
+        meta: "附錄・15 種藝術風格庫",
         target: "appendix#appendix-styles",
         haystack: `${st.name} ${st.tags.join(" ")} ${st.prompt}`.toLowerCase()
       });

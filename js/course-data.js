@@ -103,6 +103,12 @@ window.COURSE_DATA = {
       name: "墨萌 Q 畫風",
       tags: ["黑白墨線", "療癒日系", "大量留白"],
       prompt: "【墨萌 Q 畫風】可愛黑白日系 Q 版漫畫手繪插畫風格，Chibi manga-style ink illustration。以大頭小身體的可愛比例呈現，頭部略誇張放大，五官簡化但保留人物神韻；使用大而圓潤、帶高光的漫畫眼睛，搭配自然活潑且略帶誇張的表情。以乾淨、流暢、粗細有變化的黑色墨線描繪輪廓，主要外輪廓使用較粗線條，臉部、髮絲、衣物與細節使用較細線條。採純黑、純白為主的單色表現，局部運用黑色實心塊面、細密排線與少量交叉陰影增加層次，不使用灰階漸層與彩色。整體畫面保持大量留白與純白背景，降低背景複雜度，視覺焦點集中於人物。融合日系漫畫、Q版角色、極簡線稿與精緻墨水畫質感，呈現溫暖、療癒、俏皮、親切且具有手繪感的氛圍。"
+    },
+    {
+      id: "deadpan-chibi-split",
+      name: "厭世呆萌極簡 Q 版對比風",
+      tags: ["上下對比", "厭世冷幽默", "極簡Q版"],
+      prompt: "【厭世呆萌極簡 Q 版對比風】以 3:4 上下對半構圖呈現，上方完整保留原照片光影與真實神情，下方將人物轉譯為極迷你的 2 至 3 頭身手繪 Q 版角色；搭配微粗不規則手繪墨線、柔和扁平上色、死魚半瞇眼與微尷尬的放鬆姿勢，並保留大面積微調底色留白，營造孤獨、安靜又冷幽默的反差感。"
     }
   ],
 
@@ -195,7 +201,7 @@ window.COURSE_DATA = {
           id: "ip-step-1",
           title: "1. 自畫像",
           links: [
-            { label: "㊙️ 藝術風格參考（14 種畫風庫）", internalTarget: "appendix#appendix-styles" }
+            { label: "㊙️ 藝術風格參考（15 種畫風庫）", internalTarget: "appendix#appendix-styles" }
           ],
           prompts: [
             {
@@ -1424,8 +1430,8 @@ window.COURSE_DATA = {
       order: 10,
       icon: "⛽",
       title: "附錄／資源：Skill、畫風庫與穩定度心法",
-      shortTitle: "附錄與 14 種畫風庫",
-      subtitle: "現成 Gemini Skill 下載、14 種畫風庫一鍵套用，以及角色穩定度 4 大心法",
+      shortTitle: "附錄與 15 種畫風庫",
+      subtitle: "現成 Gemini Skill 下載、15 種畫風庫一鍵套用，以及角色穩定度 4 大心法",
       badge: "工具百寶箱",
       sections: [
         {
@@ -1503,7 +1509,7 @@ window.COURSE_DATA = {
         },
         {
           id: "appendix-styles",
-          title: "3. 14 種精選藝術風格庫（可一鍵複製或設為側欄預設畫風）",
+          title: "3. 15 種精選藝術風格庫（可一鍵複製或設為側欄預設畫風）",
           styleGallery: true
         },
         {
