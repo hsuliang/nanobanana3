@@ -672,13 +672,13 @@ img {
 }
 .poster-card {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(240px, 0.85fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(300px, 1fr);
   align-items: center;
-  gap: 28px;
+  gap: 16px;
   background: linear-gradient(135deg, var(--bg-sidebar) 0%, var(--bg-surface) 58%, var(--bg-surface) 100%);
   border: 2px solid var(--border-strong);
   border-radius: 26px;
-  padding: 36px 38px;
+  padding: 34px 22px 34px 36px;
   box-shadow: var(--shadow-md);
   position: relative;
   overflow: hidden;
@@ -763,26 +763,30 @@ img {
 }
 .poster-ip-frame {
   width: 100%;
-  max-width: 340px;
+  max-width: 460px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
+  padding: 0;
   border-radius: 24px;
+  overflow: hidden;
 }
 .poster-ip-frame img {
   width: 100%;
   height: auto;
   object-fit: contain;
+  transform: scale(1.18);
   mix-blend-mode: multiply;
 }
 [data-theme="dark"] .poster-ip-frame {
   background: #FFFDF7;
   border: 2px solid var(--accent-strong);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+  padding: 6px;
 }
 [data-theme="dark"] .poster-ip-frame img {
   mix-blend-mode: normal;
+  transform: scale(1.12);
 }
 
 /* Compact 10-Unit Quick Roadmap Strip */
@@ -1712,7 +1716,7 @@ img {
     order: -1;
   }
   .poster-ip-frame {
-    max-width: 220px;
+    max-width: 330px;
   }
   .roadmap-grid {
     grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
