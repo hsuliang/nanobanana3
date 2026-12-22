@@ -493,17 +493,35 @@
     renderSidebarNav();
   }
 
+  function syncPrepChecklistDOM(checked) {
+    const prepUnit = DATA.units.find((u) => u.id === "prep");
+    if (!prepUnit) return;
+    const allIds = prepUnit.sections.flatMap((s) => (s.checklist || []).map((c) => c.id));
+    allIds.forEach((id) => {
+      state.progress.checks[id] = checked;
+      const chk = document.querySelector(`[data-check-id="${id}"]`);
+      if (chk) {
+        chk.checked = checked;
+        const label = chk.closest(".checklist-item");
+        if (label) label.classList.toggle("is-checked", checked);
+      }
+    });
+  }
+
   function toggleUnitDone(unitId) {
-    state.progress.units[unitId] = !state.progress.units[unitId];
+    const nextDone = !state.progress.units[unitId];
+    state.progress.units[unitId] = nextDone;
+    if (unitId === "prep") {
+      syncPrepChecklistDOM(nextDone);
+    }
     saveJSON(STORAGE_KEYS.PROGRESS, state.progress);
     updateProgressUI();
     const btn = document.querySelector(`[data-toggle-unit="${unitId}"]`);
     if (btn) {
-      const isDone = !!state.progress.units[unitId];
-      btn.classList.toggle("is-done", isDone);
-      btn.innerHTML = isDone ? "✓ 已完成本單元" : "○ 標記本單元完成";
+      btn.classList.toggle("is-done", nextDone);
+      btn.innerHTML = nextDone ? "✓ 已完成本單元" : "○ 標記本單元完成";
     }
-    showToast(state.progress.units[unitId] ? "太棒了！已標記本單元完成 🎉" : "已取消完成標記");
+    showToast(nextDone ? "太棒了！已標記本單元完成 🎉" : "已取消完成標記");
   }
 
   // ---------------------------------------------------------------------------
@@ -1237,21 +1255,23 @@
       const label = chk.closest(".checklist-item");
       if (label) label.classList.toggle("is-checked", chk.checked);
 
-      // Auto-complete prep unit if all prep items checked
+      // Two-way sync prep unit completion with all prep checklist items
       const prepUnit = DATA.units.find((u) => u.id === "prep");
       if (prepUnit) {
         const allIds = prepUnit.sections.flatMap((s) => (s.checklist || []).map((c) => c.id));
         const allDone = allIds.length > 0 && allIds.every((id) => state.progress.checks[id]);
-        if (allDone && !state.progress.units.prep) {
-          state.progress.units.prep = true;
+        if (allDone !== !!state.progress.units.prep) {
+          state.progress.units.prep = allDone;
           saveJSON(STORAGE_KEYS.PROGRESS, state.progress);
           updateProgressUI();
           const btn = document.querySelector('[data-toggle-unit="prep"]');
           if (btn) {
-            btn.classList.add("is-done");
-            btn.innerHTML = "✓ 已完成本單元";
+            btn.classList.toggle("is-done", allDone);
+            btn.innerHTML = allDone ? "✓ 已完成本單元" : "○ 標記本單元完成";
           }
-          showToast("🎉 課前準備全部完成！已自動標記本單元完成");
+          if (allDone) {
+            showToast("🎉 課前準備全部完成！已自動標記本單元完成");
+          }
         }
       }
     });
