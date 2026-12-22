@@ -231,6 +231,7 @@
       state.settings.persona = el.settingPersona.value.trim();
       saveJSON(STORAGE_KEYS.SETTINGS, state.settings);
       updateSettingsStatus();
+      if (state.route === "home") renderHomePage();
       refreshAllVisiblePrompts();
       syncStyleGalleryCards();
     };
@@ -266,6 +267,7 @@
       el.settingPersona.value = "";
       saveJSON(STORAGE_KEYS.SETTINGS, state.settings);
       updateSettingsStatus();
+      if (state.route === "home") renderHomePage();
       refreshAllVisiblePrompts();
       syncStyleGalleryCards();
       showToast("已重設個人專屬設定");
@@ -566,77 +568,83 @@
     activePromptRegistry.clear();
     const { totalUnits, doneUnits, pct } = getProgressStats();
     const totalPrompts = countAllPrompts();
+    const handle = formatStyleHandle(state.settings.styleName);
 
-    let groupsHTML = "";
-    DATA.groups.forEach((grp) => {
-      const units = DATA.units.filter((u) => u.group === grp.id);
-      groupsHTML += `
-        <section class="home-group">
-          <h2 class="home-group-heading">
-            <span aria-hidden="true">${grp.icon}</span>
-            <span>${escapeHTML(grp.label)}</span>
-          </h2>
-          <div class="unit-grid">
-            ${units
-              .map((u) => {
-                const isDone = !!state.progress.units[u.id];
-                return `
-                  <a href="#${u.id}" class="unit-card" data-nav="${u.id}">
-                    <div class="unit-card-head">
-                      <span class="unit-icon" aria-hidden="true">${u.icon}</span>
-                      <span class="unit-badge ${isDone ? "is-done" : ""}">
-                        ${isDone ? "✓ 已完成" : escapeHTML(u.badge)}
-                      </span>
-                    </div>
-                    <h3>${escapeHTML(u.shortTitle)}</h3>
-                    <p>${escapeHTML(u.subtitle)}</p>
-                  </a>
-                `;
-              })
-              .join("")}
-          </div>
-        </section>
-      `;
-    });
+    const roadmapHTML = DATA.units
+      .map((u, idx) => {
+        const num = String(idx + 1).padStart(2, "0");
+        const isDone = !!state.progress.units[u.id];
+        return `
+          <a href="#${u.id}" class="roadmap-pill ${isDone ? "is-done" : ""}" data-nav="${u.id}">
+            <span class="roadmap-num">${num}</span>
+            <span class="roadmap-icon" aria-hidden="true">${u.icon}</span>
+            <span class="roadmap-label">${escapeHTML(u.shortTitle)}</span>
+            ${isDone ? `<span class="roadmap-check" aria-label="已完成">✓</span>` : ""}
+          </a>
+        `;
+      })
+      .join("");
 
     el.pageContainer.innerHTML = `
-      <section class="hero-card">
-        <div class="hero-top">
-          <div class="brand-logo-pill brand-logo-pill--lg">
-            <img src="assets/images/logo.png" alt="ㄚ亮笑長練功坊 Logo">
-          </div>
-          <div>
-            <span class="hero-kicker">🍌 ㄚ亮笑長練功坊製作・全功能實戰互動手冊</span>
-            <h1>${escapeHTML(DATA.meta.title)}</h1>
-          </div>
-        </div>
-        <p class="hero-subtitle">${escapeHTML(DATA.meta.subtitle)}<br>在左側欄填一次您的 <strong>@樣式名稱</strong> 與常用畫風，全站提示詞立即自動套用、一鍵複製帶走！</p>
-        <div class="hero-actions">
-          <a href="#prep" class="btn btn-primary" data-nav="prep">📋 從「課前準備」開始</a>
-          <a href="#ip-style" class="btn btn-secondary" data-nav="ip-style">🧑‍🎨 直接打造專屬 IP</a>
-          <a href="#appendix#appendix-styles" class="btn btn-secondary" data-internal="appendix#appendix-styles">🎨 瀏覽 14 種畫風庫</a>
-        </div>
-      </section>
+      <section class="poster-home" aria-label="課程主視覺封面">
+        <div class="poster-card">
+          <div class="poster-copy">
+            <div class="poster-brand-row">
+              <span class="brand-logo-pill brand-logo-pill--sm" aria-hidden="true">
+                <img src="assets/images/logo.png" alt="">
+              </span>
+              <span class="hero-kicker">ㄚ亮笑長練功坊製作・Nano Banana 3 全功能實戰</span>
+            </div>
 
-      <section class="home-stats" aria-label="課程資訊摘要">
-        <div class="stat-card">
-          <div class="stat-label">完整實戰單元</div>
-          <div class="stat-value">${totalUnits} 章節</div>
-          <div class="stat-sub">涵蓋 IP、編輯器與 6 大教學延伸應用</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">可一鍵複製提示詞</div>
-          <div class="stat-value">${totalPrompts}+ 組</div>
-          <div class="stat-sub">支援側欄連動與即時填空微調</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">我的研習進度</div>
-          <div class="stat-value">${doneUnits} / ${totalUnits}（${pct}%）</div>
-          <div class="stat-sub">自動儲存在本機瀏覽器</div>
-        </div>
-      </section>
+            <h1 class="poster-title">${escapeHTML(DATA.meta.title)}</h1>
+            <p class="poster-subtitle">打造老師專屬的 AI 視覺素材庫</p>
 
-      ${groupsHTML}
+            <ul class="poster-highlights">
+              <li>
+                <span class="hl-icon" aria-hidden="true">🧑‍🎨</span>
+                <span><strong>專屬 IP 樣式庫</strong>：從自畫像到三視圖，角色跨場景不走鐘</span>
+              </li>
+              <li>
+                <span class="hl-icon" aria-hidden="true">🛠️</span>
+                <span><strong>編輯器五大神器</strong>：一鍵改字、換風、局部選取、擴圖與擦除</span>
+              </li>
+              <li>
+                <span class="hl-icon" aria-hidden="true">🎁</span>
+                <span><strong>六大教學延伸應用</strong>：貼圖、Reels、簡報、四格漫畫、榮譽卡與海報</span>
+              </li>
+            </ul>
+
+            <div class="hero-actions">
+              <a href="#prep" class="btn btn-primary" data-nav="prep">📋 開始課前準備 →</a>
+              <button type="button" class="btn btn-secondary" data-open-settings="true">
+                ⚙️ ${handle ? `專屬樣式：${escapeHTML(handle)}` : "設定我的 @樣式"}
+              </button>
+              <a href="#appendix#appendix-styles" class="btn btn-secondary" data-internal="appendix#appendix-styles">🎨 14 種畫風庫</a>
+            </div>
+
+            <div class="poster-meta-bar">
+              <span>📚 <strong>${totalUnits}</strong> 章完整實戰</span>
+              <span class="meta-dot" aria-hidden="true">•</span>
+              <span>📋 <strong>${totalPrompts}</strong> 組可一鍵複製提示詞</span>
+              <span class="meta-dot" aria-hidden="true">•</span>
+              <span>✅ 研習進度 <strong>${doneUnits}/${totalUnits}（${pct}%）</strong></span>
+            </div>
+          </div>
+
+          <div class="poster-visual">
+            <div class="poster-ip-frame">
+              <img src="assets/images/ip-hero.jpg" alt="ㄚ亮笑長專屬個人 IP 全身揮手角色">
+            </div>
+          </div>
+        </div>
+
+        <nav class="poster-roadmap" aria-label="10 單元快速導覽">
+          <div class="roadmap-heading">快速跳轉課程單元</div>
+          <div class="roadmap-grid">
+            ${roadmapHTML}
+          </div>
+        </nav>
+      </section>
     `;
   }
 
