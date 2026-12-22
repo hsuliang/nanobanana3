@@ -73,9 +73,6 @@
     settingPersona: document.getElementById("setting-persona"),
     resetSettingsBtn: document.getElementById("reset-settings-btn"),
     settingsStatus: document.getElementById("settings-status"),
-    sidebarProgressText: document.getElementById("sidebar-progress-text"),
-    sidebarProgressBar: document.getElementById("sidebar-progress-bar"),
-    sidebarProgressFill: document.getElementById("sidebar-progress-fill"),
     lightbox: document.getElementById("image-lightbox"),
     lightboxImg: document.getElementById("lightbox-img"),
     lightboxCaption: document.getElementById("lightbox-caption"),
@@ -548,10 +545,6 @@
   }
 
   function updateProgressUI() {
-    const { pct } = getProgressStats();
-    el.sidebarProgressText.textContent = `${pct}%`;
-    el.sidebarProgressFill.style.width = `${pct}%`;
-    el.sidebarProgressBar.setAttribute("aria-valuenow", String(pct));
     renderSidebarNav();
   }
 
@@ -569,49 +562,38 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Sidebar Navigation Rendering
+  // Sidebar Navigation Rendering (Clean Flat 01-10 List)
   // ---------------------------------------------------------------------------
   function renderSidebarNav() {
     const homeActive = state.route === "home" ? "is-active" : "";
-    let html = `
+    const itemsHTML = DATA.units
+      .map((u, idx) => {
+        const num = String(idx + 1).padStart(2, "0");
+        const active = state.route === u.id ? "is-active" : "";
+        const done = state.progress.units[u.id];
+        return `
+          <li>
+            <a href="#${u.id}" class="nav-link ${active}" data-nav="${u.id}">
+              <span class="nav-link-left">
+                <span class="nav-num">${num}</span>
+                <span class="nav-link-text">${escapeHTML(u.shortTitle)}</span>
+              </span>
+              ${done ? `<span class="nav-done-badge" title="已完成">✓</span>` : ""}
+            </a>
+          </li>
+        `;
+      })
+      .join("");
+
+    el.sidebarNav.innerHTML = `
       <a href="#home" class="nav-home-link ${homeActive}" data-nav="home">
-        <span aria-hidden="true">🏠</span>
+        <span class="nav-num">00</span>
         <span>課程總覽首頁</span>
       </a>
+      <ul class="nav-list">
+        ${itemsHTML}
+      </ul>
     `;
-
-    DATA.groups.forEach((grp) => {
-      const groupUnits = DATA.units.filter((u) => u.group === grp.id);
-      html += `
-        <div class="nav-group">
-          <div class="nav-group-title">
-            <span aria-hidden="true">${grp.icon}</span>
-            <span>${escapeHTML(grp.label)}</span>
-          </div>
-          <ul class="nav-list">
-            ${groupUnits
-              .map((u) => {
-                const active = state.route === u.id ? "is-active" : "";
-                const done = state.progress.units[u.id];
-                return `
-                  <li>
-                    <a href="#${u.id}" class="nav-link ${active}" data-nav="${u.id}">
-                      <span class="nav-link-left">
-                        <span aria-hidden="true">${u.icon}</span>
-                        <span class="nav-link-text">${escapeHTML(u.shortTitle)}</span>
-                      </span>
-                      ${done ? `<span class="nav-done-badge" title="已完成">✓</span>` : ""}
-                    </a>
-                  </li>
-                `;
-              })
-              .join("")}
-          </ul>
-        </div>
-      `;
-    });
-
-    el.sidebarNav.innerHTML = html;
   }
 
   // ---------------------------------------------------------------------------
