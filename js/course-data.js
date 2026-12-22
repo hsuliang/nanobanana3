@@ -8,7 +8,8 @@ window.COURSE_DATA = {
     title: "奈米香蕉本事大",
     subtitle: "Nano Banana 3 全功能實戰｜打造老師專屬的 AI 視覺素材庫",
     instructor: "ㄚ亮笑長練功坊",
-    version: "全功能實戰互動手冊"
+    version: "全功能實戰互動手冊",
+    slidesUrl: "https://drive.google.com/file/d/15KwjkmtQMbC6D-gbHqkZ870-KAU7UqZL/view?usp=sharing"
   },
 
   groups: [

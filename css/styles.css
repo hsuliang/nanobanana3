@@ -400,6 +400,63 @@ img {
   text-align: center;
 }
 
+/* Sidebar Quick Actions Stack */
+.sidebar-quick-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.slides-quick-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface-alt);
+  color: var(--text-primary);
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+.slides-quick-btn:hover {
+  border-color: var(--accent-orange);
+  background: var(--bg-hover);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+.slides-quick-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.slides-quick-text strong {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+.slides-quick-text span {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.slides-quick-pill {
+  flex-shrink: 0;
+  font-size: 0.71rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--accent-deep);
+}
+
 /* Compact Personal Settings Trigger Button (Sidebar) */
 .settings-trigger-btn {
   width: 100%;

@@ -617,6 +617,7 @@
 
             <div class="hero-actions">
               <a href="#prep" class="btn btn-primary" data-nav="prep">📋 開始課前準備 →</a>
+              <a href="${escapeHTML(DATA.meta.slidesUrl)}" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">📊 課程簡報 (PDF) ↗</a>
               <button type="button" class="btn btn-secondary" data-open-settings="true">
                 ⚙️ ${handle ? `專屬樣式：${escapeHTML(handle)}` : "設定我的 @樣式"}
               </button>
