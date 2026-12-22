@@ -752,7 +752,7 @@ window.COURSE_DATA = {
 - 文字與背景保持高度對比，留白充足不擁擠。
 - 嚴格保持角色外觀一致，僅渲染上述指定文字，不要出現其他多餘文字或浮水印。`
               },
-              image: { src: "assets/images/slides-1.png", caption: "簡報封面／章節轉場頁範例" }
+              image: { src: "assets/images/slides-1.jpg", caption: "簡報封面／章節轉場頁範例" }
             },
             {
               title: "② 簡報內頁專用「角落引導／留白主視覺」",
@@ -792,7 +792,7 @@ window.COURSE_DATA = {
 - 嚴格保持角色的臉部特徵、髮型、比例、服裝與配件完全一致，不可過度簡化走鐘。
 - 僅渲染上述指定文字，不要出現假網址、亂碼、假 QR Code 或浮水印。`
               },
-              image: { src: "assets/images/slides-3.png", caption: "簡報結束頁外框範例" }
+              image: { src: "assets/images/slides-3.jpg", caption: "簡報結束頁外框範例" }
             },
             {
               title: "④ 簡報純空白外框模板",
@@ -811,7 +811,7 @@ window.COURSE_DATA = {
 - 畫面內不要出現任何角色、人物、Logo、大型插圖或複雜底紋。
 - 不要生成任何文字、標題、頁碼或浮水印。`
               },
-              image: { src: "assets/images/slides-4.png", caption: "簡報純空白外框模板範例" }
+              image: { src: "assets/images/slides-4.jpg", caption: "簡報純空白外框模板範例" }
             }
           ]
         },
@@ -964,7 +964,7 @@ window.COURSE_DATA = {
             }
           ],
           images: [
-            { src: "assets/images/comic-1.png", caption: "短文本直出四格漫畫範例" }
+            { src: "assets/images/comic-1.jpg", caption: "短文本直出四格漫畫範例" }
           ]
         },
         {
@@ -1025,7 +1025,7 @@ window.COURSE_DATA = {
             }
           ],
           images: [
-            { src: "assets/images/comic-2.png", caption: "角色導覽式重點懶人包範例" }
+            { src: "assets/images/comic-2.jpg", caption: "角色導覽式重點懶人包範例" }
           ]
         }
       ]
