@@ -5,13 +5,13 @@
 
 :root {
   color-scheme: light;
-  --bg-page: #FFFDF7;
-  --bg-sidebar: #FFF9E6;
+  --bg-page: #F6F3EB;
+  --bg-sidebar: #FFFFFF;
   --bg-surface: #FFFFFF;
-  --bg-surface-alt: #FAF6EA;
-  --bg-code: #FFFDF5;
-  --bg-hover: #FFF2C2;
-  --bg-active: #FFE68A;
+  --bg-surface-alt: #FAF7F0;
+  --bg-code: #FCFBF7;
+  --bg-hover: #FFF4D6;
+  --bg-active: #FFF0BF;
 
   --text-primary: #1F2328;
   --text-secondary: #525866;
@@ -20,9 +20,10 @@
 
   --accent: #FFD43B;
   --accent-strong: #F59F00;
-  --accent-deep: #B86E00;
-  --accent-soft: rgba(255, 212, 59, 0.22);
-  --accent-ring: rgba(245, 159, 0, 0.35);
+  --accent-deep: #D94E1F;
+  --accent-orange: #E8592A;
+  --accent-soft: rgba(255, 212, 59, 0.24);
+  --accent-ring: rgba(232, 89, 42, 0.26);
 
   --success: #16A34A;
   --success-bg: #ECFDF3;
@@ -31,32 +32,32 @@
   --warning: #D97706;
   --warning-bg: #FFFBEB;
 
-  --border: #EAE2CC;
-  --border-strong: #DFD3B0;
+  --border: #E8E1D1;
+  --border-strong: #DDD3BD;
 
-  --shadow-sm: 0 1px 2px rgba(43, 33, 0, 0.05);
-  --shadow-md: 0 6px 20px rgba(43, 33, 0, 0.07);
-  --shadow-lg: 0 16px 40px rgba(43, 33, 0, 0.14);
+  --shadow-sm: 0 2px 6px rgba(43, 33, 0, 0.04);
+  --shadow-md: 0 8px 24px rgba(43, 33, 0, 0.06);
+  --shadow-lg: 0 18px 44px rgba(43, 33, 0, 0.14);
 
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
   --radius-pill: 999px;
 
-  --sidebar-w: 310px;
+  --sidebar-w: 292px;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Noto Sans Mono CJK TC", monospace;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg-page: #13151A;
-  --bg-sidebar: #1A1D24;
-  --bg-surface: #1F232C;
-  --bg-surface-alt: #262B36;
-  --bg-code: #171A21;
-  --bg-hover: #2C3240;
-  --bg-active: rgba(255, 212, 59, 0.18);
+  --bg-page: #111318;
+  --bg-sidebar: #191D26;
+  --bg-surface: #191D26;
+  --bg-surface-alt: #212633;
+  --bg-code: #14171F;
+  --bg-hover: #272D3C;
+  --bg-active: rgba(255, 212, 59, 0.16);
 
   --text-primary: #F3F4F6;
   --text-secondary: #C5CBD6;
@@ -65,9 +66,10 @@
 
   --accent: #FFD43B;
   --accent-strong: #FCC419;
-  --accent-deep: #FFE066;
+  --accent-deep: #FF875B;
+  --accent-orange: #FF7849;
   --accent-soft: rgba(255, 212, 59, 0.14);
-  --accent-ring: rgba(255, 212, 59, 0.4);
+  --accent-ring: rgba(255, 120, 73, 0.35);
 
   --success: #4ADE80;
   --success-bg: rgba(34, 197, 94, 0.14);
@@ -76,11 +78,11 @@
   --warning: #FBBF24;
   --warning-bg: rgba(251, 191, 36, 0.13);
 
-  --border: #2E3442;
-  --border-strong: #3E4658;
+  --border: #282E3D;
+  --border-strong: #373F52;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.36);
   --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
 }
 
@@ -227,23 +229,30 @@ img {
   background: var(--bg-hover);
 }
 
-/* App Shell Layout */
+/* App Shell Layout (Unified Centered Dual-Card Canvas) */
 .app-shell {
   display: flex;
+  align-items: flex-start;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 24px 24px 40px;
+  gap: 24px;
   min-height: 100vh;
 }
 
-/* Sidebar */
+/* Sidebar (Floating Rounded Directory Card matching right-side cards) */
 .sidebar {
   width: var(--sidebar-w);
   flex-shrink: 0;
   position: sticky;
-  top: 0;
-  height: 100vh;
+  top: 24px;
+  max-height: calc(100vh - 48px);
   overflow-y: auto;
-  background: var(--bg-sidebar);
-  border-right: 1px solid var(--border);
-  padding: 16px 14px 20px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 18px 16px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -583,7 +592,7 @@ img {
 .nav-home-link.is-active {
   background: var(--bg-active);
   color: var(--text-primary);
-  box-shadow: inset 3.5px 0 0 var(--accent-strong);
+  box-shadow: inset 4px 0 0 var(--accent-orange);
 }
 
 .nav-list {
@@ -617,7 +626,7 @@ img {
   background: var(--bg-active);
   color: var(--text-primary);
   font-weight: 800;
-  box-shadow: inset 3.5px 0 0 var(--accent-strong);
+  box-shadow: inset 4px 0 0 var(--accent-orange);
 }
 .nav-link-left {
   display: flex;
@@ -658,9 +667,7 @@ img {
 }
 .page-container {
   width: 100%;
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 32px 32px 48px;
+  padding: 0 0 36px;
   flex: 1;
 }
 
@@ -675,13 +682,22 @@ img {
   grid-template-columns: minmax(0, 1.05fr) minmax(300px, 1fr);
   align-items: center;
   gap: 16px;
-  background: linear-gradient(135deg, var(--bg-sidebar) 0%, var(--bg-surface) 58%, var(--bg-surface) 100%);
-  border: 2px solid var(--border-strong);
-  border-radius: 26px;
-  padding: 34px 22px 34px 36px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 36px 24px 36px 38px;
   box-shadow: var(--shadow-md);
   position: relative;
   overflow: hidden;
+}
+.poster-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-orange) 100%);
 }
 .poster-brand-row {
   display: flex;
@@ -1011,9 +1027,20 @@ img {
   background: var(--bg-surface);
   border: 1.5px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 24px 26px;
-  margin-bottom: 22px;
-  box-shadow: var(--shadow-sm);
+  padding: 26px 28px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-md);
+  position: relative;
+  overflow: hidden;
+}
+.unit-header::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-orange) 100%);
 }
 .unit-header-top {
   display: flex;
@@ -1685,11 +1712,19 @@ img {
   .desktop-only {
     display: none;
   }
+  .app-shell {
+    display: block;
+    padding: 16px 14px 32px;
+  }
   .sidebar {
     position: fixed;
     top: 0;
     left: 0;
     bottom: 0;
+    max-height: 100vh;
+    height: 100vh;
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    border-left: none;
     z-index: 80;
     transform: translateX(-100%);
     transition: transform 0.22s ease;
@@ -1705,7 +1740,7 @@ img {
     background: rgba(15, 18, 24, 0.5);
   }
   .page-container {
-    padding: 20px 16px 40px;
+    padding: 0 0 32px;
   }
   .poster-card {
     grid-template-columns: 1fr;
