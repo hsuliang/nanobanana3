@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>丫亮笑長練功坊｜奈米香蕉本事大</title>
+  <link rel="icon" type="image/png" href="./Aliang250.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --ink: #111111;
+      --accent: #F25C2A;
+      --bg: #FFFFFF;
+      --soft: #FFF5F0;
+    }
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+    .doodle-box {
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 4px 4px 0px var(--ink);
+      background: #FFFFFF;
+    }
+    .doodle-btn {
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      box-shadow: 2.5px 2.5px 0px var(--ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .doodle-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3.5px 3.5px 0px var(--ink);
+    }
+    .doodle-btn:active {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+    .comic-title {
+      display: inline-block;
+      background-color: var(--accent);
+      color: #FFFFFF;
+      padding: 0.35rem 1.1rem;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 4px 4px 0px var(--ink);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-shadow:
+        -1.5px -1.5px 0 var(--ink),
+         1.5px -1.5px 0 var(--ink),
+        -1.5px  1.5px 0 var(--ink),
+         1.5px  1.5px 0 var(--ink),
+         2px    2px   0 var(--ink);
+    }
+    .highlight-var {
+      background-color: #FFE4D6;
+      color: #C23B0E;
+      font-weight: 700;
+      padding: 0 3px;
+      border-radius: 4px;
+      border: 1px dashed #F25C2A;
+    }
+    pre.prompt-block {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans TC", monospace;
+    }
+    .nav-active {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F5F5F5; }
+    ::-webkit-scrollbar-thumb { background: #CCCCCC; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #999999; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row">
+
+  <!-- 手機版頂部選單列 -->
+  <header class="md:hidden sticky top-0 z-30 bg-white border-b-2 border-[#111111] px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <img src="./Aliang250.png" alt="ㄚ亮笑長練功坊 Logo" class="w-8 h-8 object-contain" />
+      <span id="mobileBrand" class="font-black text-base">ㄚ亮笑長練功坊</span>
+    </div>
+    <button id="menuToggle" class="doodle-btn bg-white px-3 py-1 text-sm font-bold">選單</button>
+  </header>
+
+  <!-- 左側固定分頁選單 -->
+  <aside id="sidebar" class="fixed md:sticky top-0 left-0 z-40 h-screen w-72 bg-[#FFFDFB] border-r-2 border-[#111111] flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200">
+    <div class="p-4 border-b-2 border-[#111111] bg-white">
+      <div class="flex items-center gap-2.5">
+        <img src="./Aliang250.png" alt="ㄚ亮笑長練功坊 Logo" class="w-10 h-10 object-contain shrink-0" />
+        <div>
+          <div id="siteBrand" class="font-black text-lg leading-tight">ㄚ亮笑長練功坊</div>
+          <div id="siteSubtitle" class="text-xs font-bold text-[#F25C2A] mt-0.5">載入中...</div>
+        </div>
+      </div>
+    </div>
+    <nav id="navList" class="flex-1 overflow-y-auto p-3 space-y-2"></nav>
+    <div class="p-3 border-t-2 border-[#111111] text-xs text-gray-600 text-center bg-white">
+      資料驅動版｜編輯 <code class="font-bold text-[#111111]">data.json</code> 即可更新內容
+    </div>
+  </aside>
+
+  <!-- 手機版遮罩 -->
+  <div id="overlay" class="fixed inset-0 bg-black/40 z-30 hidden md:hidden"></div>
+
+  <!-- 右側主內容區 -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- 上方固定：填空小幫手（方案 A：預設原稿，輸入才替換） -->
+    <div class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b-2 border-[#111111] px-4 md:px-8 py-3">
+      <div class="max-w-4xl mx-auto flex flex-wrap items-center gap-3">
+        <span class="font-black text-sm flex items-center gap-1.5">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#F25C2A] border border-[#111111]"></span>
+          填空小幫手（方案 A）
+        </span>
+        <input id="inputStyle" type="text" placeholder="輸入你的 @樣式名稱（如 @my_ip）"
+          class="flex-1 min-w-[180px] border-2 border-[#111111] rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#F25C2A]" />
+        <input id="inputTopic" type="text" placeholder="輸入主題／對象（如 南投縣人）"
+          class="flex-1 min-w-[180px] border-2 border-[#111111] rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#F25C2A]" />
+        <button id="clearVars" class="doodle-btn bg-gray-100 hover:bg-gray-200 px-3 py-1.5 text-xs font-bold">
+          清除還原原稿
+        </button>
+      </div>
+    </div>
+
+    <!-- 主內容 -->
+    <main id="contentArea" class="flex-1 px-4 md:px-8 py-8 max-w-4xl w-full mx-auto space-y-6">
+      <div class="doodle-box p-6 text-center text-gray-600">
+        正在載入課程資料 <code>data.json</code>...
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast 通知 -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden bg-[#111111] text-white px-4 py-2.5 rounded-xl border-2 border-[#F25C2A] shadow-lg text-sm font-bold">
+    ✅ 已複製到剪貼簿！
+  </div>
+
+  <script>
+    let courseData = null;
+    let currentTabId = null;
+
+    const escapeHtml = (str) =>
+      String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+    const showToast = (msg = "✅ 已複製到剪貼簿！") => {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add("hidden"), 2000);
+    };
+
+    const copyText = async (text, msg) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(msg);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(msg);
+      }
+    };
+
+    // 方案 A：預設回傳原文；只有主動輸入時才替換並高亮
+    function applyVariables(rawText, forHtml = false) {
+      const styleVal = document.getElementById("inputStyle").value.trim();
+      const topicVal = document.getElementById("inputTopic").value.trim();
+
+      let out = forHtml ? escapeHtml(rawText) : rawText;
+
+      if (styleVal) {
+        const replacement = forHtml
+          ? `<span class="highlight-var">${escapeHtml(styleVal)}</span>`
+          : styleVal;
+        out = out
+          .replace(/@你的樣式名稱/g, replacement)
+          .replace(/@樣式名稱/g, replacement)
+          .replace(/@角色樣式名稱/g, replacement)
+          .replace(/@風格樣式名稱/g, replacement);
+      }
+
+      if (topicVal) {
+        const replacement = forHtml
+          ? `<span class="highlight-var">${escapeHtml(topicVal)}</span>`
+          : topicVal;
+        out = out
+          .replace(/\[填入對象\]/g, replacement)
+          .replace(/\[填入對象，例如：南投縣人 \/ 彰化人 \/ 國小老師\]/g, replacement);
+      }
+
+      return out;
+    }
+
+    function renderNav() {
+      const navList = document.getElementById("navList");
+      navList.innerHTML = "";
+      courseData.sections.forEach((sec, idx) => {
+        const btn = document.createElement("button");
+        btn.className = `w-full text-left px-3 py-2.5 rounded-xl border-2 border-[#111111] font-bold text-sm flex items-center gap-2 transition-all ${
+          sec.id === currentTabId ? "nav-active" : "bg-white hover:bg-[#FFF5F0]"
+        }`;
+        btn.innerHTML = `<span class="shrink-0 text-base">${sec.icon || "📌"}</span><span class="truncate">${idx + 1}. ${escapeHtml(sec.title)}</span>`;
+        btn.onclick = () => {
+          currentTabId = sec.id;
+          renderNav();
+          renderSection(sec);
+          closeMobileMenu();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+        navList.appendChild(btn);
+      });
+    }
+
+    function renderSection(sec) {
+      const area = document.getElementById("contentArea");
+      area.innerHTML = "";
+
+      // 章節標題區
+      const header = document.createElement("div");
+      header.className = "space-y-2 pb-2";
+      header.innerHTML = `
+        <div><h1 class="comic-title text-2xl md:text-3xl">${escapeHtml(sec.icon || "")} ${escapeHtml(sec.title)}</h1></div>
+        ${sec.subtitle ? `<p class="text-base md:text-lg font-bold text-gray-800 pt-1">${escapeHtml(sec.subtitle)}</p>` : ""}
+      `;
+      area.appendChild(header);
+
+      // 一般區塊
+      (sec.blocks || []).forEach((block) => {
+        const card = document.createElement("section");
+        card.className = "doodle-box p-5 md:p-6 space-y-4";
+
+        let html = `<div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-gray-300 pb-2">
+          <h2 class="font-black text-lg md:text-xl text-[#111111]">${escapeHtml(block.heading)}</h2>
+          <div class="flex flex-wrap gap-2">`;
+
+        // 外部連結與 Skill 下載按鈕
+        if (block.links && block.links.length) {
+          block.links.forEach((lnk) => {
+            const isSkill = lnk.type === "skill";
+            const btnStyle = isSkill
+              ? "bg-[#F25C2A] text-white"
+              : "bg-white text-[#111111]";
+            html += `<a href="${escapeHtml(lnk.url)}" target="_blank" rel="noopener noreferrer"
+              class="doodle-btn ${btnStyle} px-3 py-1 text-xs font-bold inline-flex items-center gap-1">
+              ${isSkill ? "㊙️ " : "🔗 "}${escapeHtml(lnk.label)}
+            </a>`;
+          });
+        }
+        html += `</div></div>`;
+
+        // 說明文字
+        if (block.description) {
+          html += `<p class="text-sm md:text-base leading-relaxed text-gray-800 whitespace-pre-line">${escapeHtml(block.description)}</p>`;
+        }
+
+        // 條列重點
+        if (block.bullets && block.bullets.length) {
+          html += `<ul class="list-disc pl-5 space-y-1.5 text-sm md:text-base leading-relaxed text-gray-800">`;
+          block.bullets.forEach((b) => {
+            html += `<li class="whitespace-pre-line">${escapeHtml(b)}</li>`;
+          });
+          html += `</ul>`;
+        }
+
+        // 提示詞區塊（含一鍵複製）
+        if (block.prompts && block.prompts.length) {
+          block.prompts.forEach((p) => {
+            const rawPrompt = p.text;
+            const renderedHtml = applyVariables(rawPrompt, true);
+            const promptWrap = document.createElement("div");
+            promptWrap.className = "bg-[#FFF5F0] border-2 border-[#111111] rounded-xl overflow-hidden mt-3";
+            promptWrap.innerHTML = `
+              <div class="bg-[#FFE4D6] border-b-2 border-[#111111] px-3 py-2 flex items-center justify-between gap-2">
+                <span class="font-bold text-xs md:text-sm text-[#111111]">📋 ${escapeHtml(p.label || "提示詞")}</span>
+                <button class="copy-prompt-btn doodle-btn bg-white px-3 py-1 text-xs font-bold hover:bg-[#F25C2A] hover:text-white">
+                  一鍵複製
+                </button>
+              </div>
+              <pre class="prompt-block p-4 text-xs md:text-sm leading-relaxed text-[#111111]">${renderedHtml}</pre>
+            `;
+            promptWrap.querySelector(".copy-prompt-btn").onclick = () => {
+              copyText(applyVariables(rawPrompt, false), "✅ 提示詞已複製！");
+            };
+            card.appendChild(createHtmlFragment(html));
+            html = "";
+            card.appendChild(promptWrap);
+          });
+        }
+
+        if (html) card.innerHTML = html;
+
+        // 風格卡片牆（含即時搜尋）
+        if (block.type === "style_cards" && block.items) {
+          const searchWrap = document.createElement("div");
+          searchWrap.className = "space-y-3";
+          searchWrap.innerHTML = `
+            <input type="text" placeholder="搜尋藝術風格關鍵字（例如：水彩、3D、塗鴉、像素）..."
+              class="style-search w-full border-2 border-[#111111] rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#F25C2A]" />
+            <div class="style-grid grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          `;
+          const grid = searchWrap.querySelector(".style-grid");
+          const renderCards = (kw = "") => {
+            grid.innerHTML = "";
+            block.items
+              .filter((it) => (it.name + it.text).toLowerCase().includes(kw.toLowerCase()))
+              .forEach((it) => {
+                const c = document.createElement("div");
+                c.className = "border-2 border-[#111111] rounded-xl p-3 bg-[#FFFDFB] hover:bg-[#FFF5F0] cursor-pointer transition flex flex-col justify-between gap-2";
+                c.innerHTML = `
+                  <div>
+                    <div class="font-black text-sm text-[#F25C2A]">【${escapeHtml(it.name)}】</div>
+                    <p class="text-xs leading-relaxed text-gray-800 mt-1">${escapeHtml(it.text)}</p>
+                  </div>
+                  <div class="text-right text-[11px] font-bold text-gray-500">點擊複製完整描述</div>
+                `;
+                c.onclick = () => copyText(`【${it.name}】${it.text}`, `✅ 已複製「${it.name}」`);
+                grid.appendChild(c);
+              });
+          };
+          searchWrap.querySelector(".style-search").oninput = (e) => renderCards(e.target.value);
+          renderCards();
+          card.appendChild(searchWrap);
+        }
+
+        // 金句卡片牆
+        if (block.type === "quote_cards" && block.items) {
+          const grid = document.createElement("div");
+          grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-3";
+          block.items.forEach((q, i) => {
+            const c = document.createElement("button");
+            c.className = "text-left border-2 border-[#111111] rounded-xl p-3 bg-white hover:bg-[#FFF5F0] transition flex items-start gap-2.5";
+            c.innerHTML = `
+              <span class="shrink-0 w-6 h-6 rounded-full bg-[#F25C2A] text-white border border-[#111111] text-xs font-black flex items-center justify-center">${i + 1}</span>
+              <span class="text-sm font-bold text-[#111111] leading-snug">${escapeHtml(q)}</span>
+            `;
+            c.onclick = () => copyText(q, `✅ 已複製第 ${i + 1} 句金句`);
+            grid.appendChild(c);
+          });
+          card.appendChild(grid);
+        }
+
+        area.appendChild(card);
+      });
+    }
+
+    function createHtmlFragment(htmlString) {
+      const template = document.createElement("template");
+      template.innerHTML = htmlString.trim();
+      return template.content;
+    }
+
+    // 手機版選單控制
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+    const openMobileMenu = () => {
+      sidebar.classList.remove("-translate-x-full");
+      overlay.classList.remove("hidden");
+    };
+    const closeMobileMenu = () => {
+      sidebar.classList.add("-translate-x-full");
+      overlay.classList.add("hidden");
+    };
+    document.getElementById("menuToggle").onclick = openMobileMenu;
+    overlay.onclick = closeMobileMenu;
+
+    // 填空小幫手監聽
+    ["inputStyle", "inputTopic"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => {
+        const sec = courseData.sections.find((s) => s.id === currentTabId);
+        if (sec) renderSection(sec);
+      });
+    });
+    document.getElementById("clearVars").onclick = () => {
+      document.getElementById("inputStyle").value = "";
+      document.getElementById("inputTopic").value = "";
+      const sec = courseData.sections.find((s) => s.id === currentTabId);
+      if (sec) renderSection(sec);
+      showToast("已還原為原始文字");
+    };
+
+    // 載入 data.json
+    async function init() {
+      try {
+        const res = await fetch("./data.json");
+        if (!res.ok) throw new Error("無法讀取 data.json");
+        courseData = await res.json();
+        document.title = `${courseData.brand}｜${courseData.courseTitle}`;
+        document.getElementById("siteBrand").textContent = courseData.brand;
+        document.getElementById("mobileBrand").textContent = courseData.brand;
+        document.getElementById("siteSubtitle").textContent = courseData.courseTitle;
+        currentTabId = courseData.sections[0]?.id;
+        renderNav();
+        if (courseData.sections[0]) renderSection(courseData.sections[0]);
+      } catch (err) {
+        document.getElementById("contentArea").innerHTML = `
+          <div class="doodle-box p-6 space-y-2 border-red-500">
+            <h2 class="font-black text-lg text-red-600">載入 data.json 失敗</h2>
+            <p class="text-sm text-gray-700">若您是在電腦本機直接雙擊開啟 HTML，瀏覽器可能會阻擋讀取 JSON。請使用 VS Code <b>Live Server</b> 預覽，或直接部署至 <b>GitHub Pages / Cloudflare Pages</b> 即可正常運作。</p>
+          </div>
+        `;
+      }
+    }
+    init();
+  </script>
+</body>
+</html>
