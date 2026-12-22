@@ -293,128 +293,22 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Prompt Processing Engine
+  // Prompt Processing Engine (Declarative Fields + Smart Default Values)
   // ---------------------------------------------------------------------------
-  const STYLE_PLACEHOLDERS = [
-    "[在此填入你的樣式名稱，例如：@你的樣式名稱，或自行描述希望的畫風與主色系]",
-    "[在此填入你的樣式名稱，例如 @你的樣式名稱]",
-    "【@你的IP樣式名稱 或 角色描述】",
-    "[填入母圖／三視圖或 @你的樣式名稱]",
-    "[填入角色母圖或 @角色樣式名稱]"
-  ];
-
-  const ART_STYLE_PLACEHOLDERS = [
-    "[選擇一種，例如：皮克斯 3D 動畫風格 / 日系溫暖水彩手繪風 / 乾淨的日系扁平插畫風]",
-    "【例如：極簡手繪塗鴉／日系清新／科技扁平風】"
-  ];
-
-  const PERSONA_PLACEHOLDERS = [
-    "[填寫人設，例如：親切幽默、專業且充滿熱情的國小老師]",
-    "[填入 2～3 個獨有特徵，例如：特定髮型／耳朵形狀、固定佩戴的配件、服裝上的標誌或文字]"
-  ];
-
-  // Apply global sidebar settings to a raw prompt template
-  function applyGlobalSettings(rawText, promptObj) {
-    let text = rawText;
-    let synced = false;
+  function getSyncedValue(syncWith) {
     const handle = formatStyleHandle(state.settings.styleName);
-    const artStyle = getSelectedArtStyle();
+    const art = getSelectedArtStyle();
     const persona = (state.settings.persona || "").trim();
 
-    if (handle) {
-      STYLE_PLACEHOLDERS.forEach((ph) => {
-        if (text.includes(ph)) {
-          text = text.split(ph).join(handle);
-          synced = true;
-        }
-      });
-      // Replace @你的樣式名稱 / @樣式名稱 / @你的IP樣式名稱
-      const atRegex = /@(?:你的IP樣式名稱|你的樣式名稱|樣式名稱)/g;
-      if (atRegex.test(text)) {
-        text = text.replace(atRegex, handle);
-        synced = true;
-      }
+    if (syncWith === "style") return handle || "";
+    if (syncWith === "artStyle") return art ? art.prompt : "";
+    if (syncWith === "persona") return persona || "";
+    if (syncWith === "styleOrArt") {
+      if (handle) return handle;
+      if (art) return art.prompt;
+      return "";
     }
-
-    if (artStyle) {
-      ART_STYLE_PLACEHOLDERS.forEach((ph) => {
-        if (text.includes(ph)) {
-          text = text.split(ph).join(artStyle.prompt);
-          synced = true;
-        }
-      });
-      // If user has NO styleName set, but DID choose an art style, optionally fill the general style line
-      if (!handle && promptObj && !promptObj.usesArtStyle) {
-        const genericPh = "[在此填入你的樣式名稱，例如：@你的樣式名稱，或自行描述希望的畫風與主色系]";
-        if (text.includes(genericPh)) {
-          text = text.split(genericPh).join(artStyle.prompt);
-          synced = true;
-        }
-      }
-    }
-
-    if (persona) {
-      PERSONA_PLACEHOLDERS.forEach((ph) => {
-        if (text.includes(ph)) {
-          text = text.split(ph).join(persona);
-          synced = true;
-        }
-      });
-    }
-
-    return { text, synced };
-  }
-
-  // Extract unique fillable placeholders `[...]` or `【...】` (excluding structural headers like 【主題】)
-  const STRUCTURAL_HEADERS = new Set([
-    "【畫風與質感】",
-    "【角色定位與穿搭（視覺錨點）】",
-    "【動作與表情】",
-    "【構圖與背景】",
-    "【主題】",
-    "【動作】",
-    "【場景】",
-    "【構圖】",
-    "【風格】",
-    "【文字】",
-    "【比例】",
-    "【切版硬性要求】",
-    "【教學素材】",
-    "【請你依序完成】",
-    "【第 1 話】",
-    "【第 2 話】",
-    "【雙重參考分工】",
-    "【畫面內容】",
-    "【一致性規範（防簡化錨點）】",
-    "【重新生成重點】"
-  ]);
-
-  function extractPlaceholders(text) {
-    const regex = /\[[^\[\]\n]{2,65}\]|【[^【】\n]{2,55}】/g;
-    const found = [];
-    const seen = new Set();
-    let match;
-    while ((match = regex.exec(text)) !== null) {
-      const token = match[0];
-      if (STRUCTURAL_HEADERS.has(token)) continue;
-      if (token.startsWith("【") && !token.includes("例如") && !token.includes("主標") && !token.includes("副標") && !token.includes("標題") && !token.includes("姓名") && !token.includes("結語") && !token.includes("@")) {
-        continue;
-      }
-      if (!seen.has(token)) {
-        seen.add(token);
-        found.push(token);
-      }
-    }
-    return found;
-  }
-
-  function shortFieldLabel(token) {
-    const inner = token.slice(1, -1);
-    const splitIdx = inner.search(/[，,：:（(]/);
-    let label = splitIdx > 0 ? inner.slice(0, splitIdx) : inner;
-    label = label.replace(/^(在此填入|填入|填寫|選擇一種)/, "").trim() || inner.slice(0, 14);
-    if (label.length > 16) label = label.slice(0, 16) + "…";
-    return label;
+    return "";
   }
 
   function resolvePromptText(promptObj) {
@@ -423,44 +317,62 @@
         plainText: state.customOverrides[promptObj.id],
         html: escapeHTML(state.customOverrides[promptObj.id]),
         synced: false,
-        placeholders: []
+        fields: []
       };
     }
 
-    const { text: afterGlobal, synced } = applyGlobalSettings(promptObj.text, promptObj);
-    const placeholders = extractPlaceholders(afterGlobal);
-    const savedMap = state.promptInputs[promptObj.id] || {};
+    const handle = formatStyleHandle(state.settings.styleName);
+    let workingText = promptObj.text;
+    let synced = false;
 
-    let plainText = afterGlobal;
-    placeholders.forEach((token) => {
-      const val = (savedMap[token] || "").trim();
-      if (val) {
-        plainText = plainText.split(token).join(val);
-      }
+    // 1. Replace direct @樣式名稱 / @你的樣式名稱 handles when user configured one
+    const atRegex = /@(?:你的IP樣式名稱|你的樣式名稱|樣式名稱)/g;
+    const hasAtHandle = atRegex.test(workingText);
+    if (handle && hasAtHandle) {
+      workingText = workingText.replace(atRegex, handle);
+      synced = true;
+    }
+
+    // 2. Resolve declarative fields with priority: User manual input > Global setting > Default value
+    const fields = promptObj.fields || [];
+    const savedMap = state.promptInputs[promptObj.id] || {};
+    let plainText = workingText;
+
+    // Build token replacements for both plainText and HTML preview
+    const tokenMeta = fields.map((f) => {
+      const userVal = (savedMap[f.token] || "").trim();
+      const globalVal = f.syncWith ? getSyncedValue(f.syncWith) : "";
+      if (globalVal && !userVal) synced = true;
+
+      const resolved = userVal || globalVal || f.defaultValue || f.token;
+      const isCustomOrSynced = Boolean(userVal || globalVal);
+      return { field: f, resolved, isCustomOrSynced, userVal, globalVal };
     });
 
-    // Build highlighted HTML safely
-    let html = escapeHTML(afterGlobal);
-    // Highlight global synced handle if present
-    const handle = formatStyleHandle(state.settings.styleName);
-    if (handle && synced) {
+    tokenMeta.forEach(({ field, resolved }) => {
+      plainText = plainText.split(field.token).join(resolved);
+    });
+
+    // Build highlighted HTML using sentinel placeholders to avoid cross-replacement collisions
+    let html = escapeHTML(workingText);
+    if (handle && hasAtHandle) {
       const escHandle = escapeHTML(handle);
       html = html.split(escHandle).join(`<span class="prompt-var prompt-var--filled">${escHandle}</span>`);
     }
 
-    placeholders.forEach((token) => {
-      const escToken = escapeHTML(token);
-      const val = (savedMap[token] || "").trim();
-      if (val) {
-        html = html
-          .split(escToken)
-          .join(`<span class="prompt-var prompt-var--filled">${escapeHTML(val)}</span>`);
-      } else {
-        html = html.split(escToken).join(`<span class="prompt-var">${escToken}</span>`);
-      }
+    tokenMeta.forEach(({ field, resolved, isCustomOrSynced }, idx) => {
+      const escToken = escapeHTML(field.token);
+      const sentinel = `%%NB3_FIELD_${idx}%%`;
+      html = html.split(escToken).join(sentinel);
     });
 
-    return { plainText, html, synced, placeholders };
+    tokenMeta.forEach(({ resolved, isCustomOrSynced }, idx) => {
+      const sentinel = `%%NB3_FIELD_${idx}%%`;
+      const cls = isCustomOrSynced ? "prompt-var prompt-var--filled" : "prompt-var";
+      html = html.split(sentinel).join(`<span class="${cls}">${escapeHTML(resolved)}</span>`);
+    });
+
+    return { plainText, html, synced, fields, tokenMeta };
   }
 
   // Registry of currently rendered prompt cards for live updates
@@ -468,41 +380,48 @@
 
   function promptSupportsSettings(promptObj) {
     const t = promptObj.text || "";
-    if (promptObj.usesArtStyle || promptObj.usesPersona) return true;
+    if (promptObj.usesArtStyle || promptObj.usesPersona || promptObj.usesStyleBlock) return true;
     if (/@(?:你的IP樣式名稱|你的樣式名稱|樣式名稱)/.test(t)) return true;
-    return STYLE_PLACEHOLDERS.some((ph) => t.includes(ph));
+    return (promptObj.fields || []).some((f) => Boolean(f.syncWith));
   }
 
   function renderPromptCard(promptObj) {
     const pid = promptObj.id;
     activePromptRegistry.set(pid, promptObj);
 
-    const { html, synced, placeholders } = resolvePromptText(promptObj);
+    const { html, synced, fields } = resolvePromptText(promptObj);
     const savedMap = state.promptInputs[pid] || {};
     const isEditing = state.customOverrides[pid] !== undefined;
     const canConfigure = promptSupportsSettings(promptObj);
 
     const fieldsHTML =
-      !isEditing && placeholders.length > 0
+      !isEditing && fields.length > 0
         ? `<div class="prompt-fields" data-prompt-fields="${pid}">
-            ${placeholders
-              .map((token, idx) => {
-                const val = savedMap[token] || "";
-                const inputId = `${pid}-f-${idx}`;
-                return `
-                  <div class="prompt-field-item">
-                    <label for="${inputId}">${escapeHTML(shortFieldLabel(token))}</label>
-                    <input
-                      type="text"
-                      id="${inputId}"
-                      data-prompt-id="${pid}"
-                      data-token="${escapeHTML(token)}"
-                      value="${escapeHTML(val)}"
-                      placeholder="${escapeHTML(token.slice(1, -1))}"
-                    >
-                  </div>`;
-              })
-              .join("")}
+            <div class="prompt-fields-hint">💡 未填寫的欄位會自動套用預設值，直接按「一鍵複製」即可使用</div>
+            <div class="prompt-fields-grid">
+              ${fields
+                .map((f, idx) => {
+                  const val = savedMap[f.token] || "";
+                  const syncedVal = f.syncWith ? getSyncedValue(f.syncWith) : "";
+                  const effectivePlaceholder = syncedVal
+                    ? `已連動專屬設定：${syncedVal.slice(0, 28)}${syncedVal.length > 28 ? "…" : ""}`
+                    : `預設：${f.defaultValue}`;
+                  const inputId = `${pid}-f-${idx}`;
+                  return `
+                    <div class="prompt-field-item">
+                      <label for="${inputId}">${escapeHTML(f.label)}</label>
+                      <input
+                        type="text"
+                        id="${inputId}"
+                        data-prompt-id="${pid}"
+                        data-token="${escapeHTML(f.token)}"
+                        value="${escapeHTML(val)}"
+                        placeholder="${escapeHTML(effectivePlaceholder)}"
+                      >
+                    </div>`;
+                })
+                .join("")}
+            </div>
           </div>`
         : "";
 
@@ -1242,7 +1161,7 @@
       if (quoteBtn) {
         const quote = quoteBtn.getAttribute("data-pick-quote");
         const pid = "p-poster-quote";
-        const token = "[填入你的金句，例如：慢一點沒關係，最重要的是每天都在前進！]";
+        const token = "[填入你的金句]";
         if (!state.promptInputs[pid]) state.promptInputs[pid] = {};
         state.promptInputs[pid][token] = quote;
         delete state.customOverrides[pid];

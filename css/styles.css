@@ -1173,9 +1173,19 @@ img {
 
 /* Inline Placeholder Inputs Bar */
 .prompt-fields {
-  padding: 10px 14px;
+  padding: 10px 14px 12px;
   background: var(--bg-surface);
   border-bottom: 1px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.prompt-fields-hint {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.prompt-fields-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
