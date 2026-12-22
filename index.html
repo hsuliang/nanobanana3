@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>奈米香蕉本事大｜ㄚ亮笑長練功坊・Nano Banana 3 教學手冊</title>
+  <meta name="description" content="ㄚ亮笑長練功坊製作｜Nano Banana 3 全功能實戰｜打造老師專屬的 AI 視覺素材庫：從專屬 IP 樣式庫、編輯器五大神器到 LINE 貼圖、Reels、簡報、四格漫畫、榮譽卡與海報一站式互動教學手冊。">
+  <link rel="icon" type="image/png" href="assets/images/logo.png">
+  <link rel="apple-touch-icon" href="assets/images/logo.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至主要內容</a>
+
+  <!-- Mobile Top Header -->
+  <header class="mobile-header">
+    <button type="button" id="mobile-menu-btn" class="icon-btn" aria-label="開啟課程導覽選單" aria-expanded="false" aria-controls="sidebar">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <a href="#home" class="mobile-brand" data-nav="home">
+      <span class="brand-logo-pill brand-logo-pill--sm" aria-hidden="true">
+        <img src="assets/images/logo.png" alt="" width="24" height="24">
+      </span>
+      <span>奈米香蕉本事大</span>
+    </a>
+    <button type="button" class="icon-btn theme-toggle-btn" aria-label="切換淺色或深色模式" title="切換淺色／深色模式">
+      <span class="theme-icon-light" aria-hidden="true">🌙</span>
+      <span class="theme-icon-dark" aria-hidden="true">☀️</span>
+    </button>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="課程導覽與個人設定">
+      <div class="sidebar-top">
+        <a href="#home" class="brand-card" data-nav="home">
+          <div class="brand-logo brand-logo-pill" aria-hidden="true">
+            <img src="assets/images/logo.png" alt="ㄚ亮笑長練功坊 Logo" width="34" height="34">
+          </div>
+          <div class="brand-text">
+            <strong>奈米香蕉本事大</strong>
+            <span>ㄚ亮笑長練功坊</span>
+          </div>
+        </a>
+        <button type="button" class="icon-btn theme-toggle-btn desktop-only" aria-label="切換淺色或深色模式" title="切換淺色／深色模式">
+          <span class="theme-icon-light" aria-hidden="true">🌙</span>
+          <span class="theme-icon-dark" aria-hidden="true">☀️</span>
+        </button>
+      </div>
+
+      <!-- Search Box -->
+      <div class="sidebar-search">
+        <label for="global-search" class="sr-only">搜尋講義、提示詞或畫風</label>
+        <div class="search-input-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="global-search" placeholder="搜尋提示詞、功能、畫風..." autocomplete="off">
+          <button type="button" id="search-clear-btn" class="search-clear" aria-label="清除搜尋" hidden>×</button>
+        </div>
+        <div id="search-results" class="search-results" hidden role="region" aria-label="搜尋結果"></div>
+      </div>
+
+      <!-- Personal Settings Panel (Live Prompt Sync) -->
+      <section class="settings-panel" aria-labelledby="settings-heading">
+        <div class="settings-header">
+          <h2 id="settings-heading">
+            <span aria-hidden="true">✨</span> 我的專屬設定
+          </h2>
+          <button type="button" id="reset-settings-btn" class="text-btn" title="重設所有個人設定">重設</button>
+        </div>
+        <p class="settings-hint">輸入一次，全站提示詞自動套用！</p>
+        <div class="settings-field">
+          <label for="setting-style-name">我的樣式名稱（@樣式）</label>
+          <input type="text" id="setting-style-name" placeholder="例如：@ㄚ亮老師" autocomplete="off">
+        </div>
+        <div class="settings-field">
+          <label for="setting-art-style">常用藝術畫風</label>
+          <select id="setting-art-style">
+            <option value="">（保留提示詞預設／自選）</option>
+          </select>
+        </div>
+        <div class="settings-field">
+          <label for="setting-persona">角色定位／特徵備忘</label>
+          <input type="text" id="setting-persona" placeholder="例如：戴眼鏡、親切幽默的國小老師" autocomplete="off">
+        </div>
+        <div class="settings-status" id="settings-status" aria-live="polite"></div>
+      </section>
+
+      <!-- Progress Summary -->
+      <div class="sidebar-progress">
+        <div class="progress-row">
+          <span>研習完成進度</span>
+          <strong id="sidebar-progress-text">0%</strong>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sidebar-progress-bar">
+          <div class="progress-fill" id="sidebar-progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Grouped Navigation -->
+      <nav id="sidebar-nav" class="sidebar-nav" aria-label="章節導覽"></nav>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <div class="instructor-badge">
+          <span class="brand-logo-pill brand-logo-pill--sm" aria-hidden="true">
+            <img src="assets/images/logo.png" alt="" width="24" height="24">
+          </span>
+          <div>
+            <strong>ㄚ亮笑長練功坊製作</strong>
+            <span>打造老師專屬的 AI 視覺素材庫</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main id="main-content" class="main-content" tabindex="-1">
+      <div id="page-container" class="page-container"></div>
+      <footer class="site-footer">
+        <p>奈米香蕉本事大｜Nano Banana 3 全功能實戰・由 <strong>ㄚ亮笑長練功坊</strong> 製作</p>
+        <p class="footer-sub">提示詞設定與學習進度皆自動儲存在您的瀏覽器本機，離線也能隨時查閱使用。</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Native Lightbox Dialog -->
+  <dialog id="image-lightbox" class="lightbox-dialog" aria-labelledby="lightbox-caption">
+    <div class="lightbox-inner">
+      <div class="lightbox-toolbar">
+        <span id="lightbox-caption" class="lightbox-caption"></span>
+        <button type="button" id="lightbox-close-btn" class="lightbox-close" aria-label="關閉預覽">✕</button>
+      </div>
+      <div class="lightbox-stage">
+        <img id="lightbox-img" src="" alt="">
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/course-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

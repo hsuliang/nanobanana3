@@ -1,0 +1,1288 @@
+/**
+ * 奈米香蕉本事大｜Nano Banana 3 全功能實戰互動手冊
+ * ㄚ亮笑長練功坊製作
+ */
+(function () {
+  "use strict";
+
+  const DATA = window.COURSE_DATA;
+  const STORAGE_KEYS = {
+    SETTINGS: "nb3_settings_v1",
+    PROGRESS: "nb3_progress_v1",
+    THEME: "nb3_theme_v1",
+    PROMPT_INPUTS: "nb3_prompt_inputs_v1"
+  };
+
+  // ---------------------------------------------------------------------------
+  // State Management
+  // ---------------------------------------------------------------------------
+  const state = {
+    route: "home",
+    sectionAnchor: null,
+    settings: loadJSON(STORAGE_KEYS.SETTINGS, {
+      styleName: "",
+      artStyleId: "",
+      persona: ""
+    }),
+    progress: loadJSON(STORAGE_KEYS.PROGRESS, {
+      units: {},
+      checks: {}
+    }),
+    promptInputs: loadJSON(STORAGE_KEYS.PROMPT_INPUTS, {}),
+    customOverrides: {} // per-prompt free-edit text in session
+  };
+
+  function loadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? Object.assign({}, fallback, JSON.parse(raw)) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveJSON(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // Ignore storage quota / private mode errors
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // DOM References
+  // ---------------------------------------------------------------------------
+  const el = {
+    sidebar: document.getElementById("sidebar"),
+    sidebarBackdrop: document.getElementById("sidebar-backdrop"),
+    mobileMenuBtn: document.getElementById("mobile-menu-btn"),
+    sidebarNav: document.getElementById("sidebar-nav"),
+    pageContainer: document.getElementById("page-container"),
+    mainContent: document.getElementById("main-content"),
+    searchInput: document.getElementById("global-search"),
+    searchClearBtn: document.getElementById("search-clear-btn"),
+    searchResults: document.getElementById("search-results"),
+    settingStyleName: document.getElementById("setting-style-name"),
+    settingArtStyle: document.getElementById("setting-art-style"),
+    settingPersona: document.getElementById("setting-persona"),
+    resetSettingsBtn: document.getElementById("reset-settings-btn"),
+    settingsStatus: document.getElementById("settings-status"),
+    sidebarProgressText: document.getElementById("sidebar-progress-text"),
+    sidebarProgressBar: document.getElementById("sidebar-progress-bar"),
+    sidebarProgressFill: document.getElementById("sidebar-progress-fill"),
+    lightbox: document.getElementById("image-lightbox"),
+    lightboxImg: document.getElementById("lightbox-img"),
+    lightboxCaption: document.getElementById("lightbox-caption"),
+    lightboxCloseBtn: document.getElementById("lightbox-close-btn"),
+    toast: document.getElementById("toast")
+  };
+
+  // ---------------------------------------------------------------------------
+  // Utilities
+  // ---------------------------------------------------------------------------
+  function escapeHTML(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  let toastTimer = null;
+  function showToast(message) {
+    el.toast.textContent = message;
+    el.toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.toast.hidden = true;
+    }, 2400);
+  }
+
+  async function copyToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fallback below
+      }
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function formatStyleHandle(raw) {
+    const trimmed = (raw || "").trim();
+    if (!trimmed) return "";
+    return trimmed.startsWith("@") ? trimmed : "@" + trimmed;
+  }
+
+  function getSelectedArtStyle() {
+    if (!state.settings.artStyleId) return null;
+    return DATA.artStyles.find((s) => s.id === state.settings.artStyleId) || null;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Theme Handling
+  // ---------------------------------------------------------------------------
+  function initTheme() {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(STORAGE_KEYS.THEME);
+    } catch {
+      saved = null;
+    }
+    const preferred =
+      saved ||
+      (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light");
+    document.documentElement.setAttribute("data-theme", preferred);
+
+    document.querySelectorAll(".theme-toggle-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme");
+        const next = current === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem(STORAGE_KEYS.THEME, next);
+        } catch {
+          // ignore
+        }
+        showToast(next === "dark" ? "已切換為深色護眼模式" : "已切換為溫暖淺色模式");
+      });
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Sidebar Settings Panel
+  // ---------------------------------------------------------------------------
+  function initSettingsPanel() {
+    // Populate art styles dropdown
+    DATA.artStyles.forEach((style) => {
+      const opt = document.createElement("option");
+      opt.value = style.id;
+      opt.textContent = style.name;
+      el.settingArtStyle.appendChild(opt);
+    });
+
+    // Hydrate values
+    el.settingStyleName.value = state.settings.styleName || "";
+    el.settingArtStyle.value = state.settings.artStyleId || "";
+    el.settingPersona.value = state.settings.persona || "";
+    updateSettingsStatus();
+
+    const onSettingChange = () => {
+      state.settings.styleName = el.settingStyleName.value.trim();
+      state.settings.artStyleId = el.settingArtStyle.value;
+      state.settings.persona = el.settingPersona.value.trim();
+      saveJSON(STORAGE_KEYS.SETTINGS, state.settings);
+      updateSettingsStatus();
+      refreshAllVisiblePrompts();
+      syncStyleGalleryCards();
+    };
+
+    el.settingStyleName.addEventListener("input", onSettingChange);
+    el.settingArtStyle.addEventListener("change", onSettingChange);
+    el.settingPersona.addEventListener("input", onSettingChange);
+
+    el.resetSettingsBtn.addEventListener("click", () => {
+      state.settings = { styleName: "", artStyleId: "", persona: "" };
+      el.settingStyleName.value = "";
+      el.settingArtStyle.value = "";
+      el.settingPersona.value = "";
+      saveJSON(STORAGE_KEYS.SETTINGS, state.settings);
+      updateSettingsStatus();
+      refreshAllVisiblePrompts();
+      syncStyleGalleryCards();
+      showToast("已重設個人專屬設定");
+    });
+  }
+
+  function updateSettingsStatus() {
+    const parts = [];
+    const handle = formatStyleHandle(state.settings.styleName);
+    const art = getSelectedArtStyle();
+    if (handle) parts.push(`樣式 ${handle}`);
+    if (art) parts.push(`畫風「${art.name}」`);
+    if (state.settings.persona) parts.push("已設定角色特徵");
+    el.settingsStatus.textContent = parts.length
+      ? `✓ 全站即時套用中：${parts.join("・")}`
+      : "";
+  }
+
+  // ---------------------------------------------------------------------------
+  // Prompt Processing Engine
+  // ---------------------------------------------------------------------------
+  const STYLE_PLACEHOLDERS = [
+    "[在此填入你的樣式名稱，例如：@你的樣式名稱，或自行描述希望的畫風與主色系]",
+    "[在此填入你的樣式名稱，例如 @你的樣式名稱]",
+    "【@你的IP樣式名稱 或 角色描述】",
+    "[填入母圖／三視圖或 @你的樣式名稱]",
+    "[填入角色母圖或 @角色樣式名稱]"
+  ];
+
+  const ART_STYLE_PLACEHOLDERS = [
+    "[選擇一種，例如：皮克斯 3D 動畫風格 / 日系溫暖水彩手繪風 / 乾淨的日系扁平插畫風]",
+    "【例如：極簡手繪塗鴉／日系清新／科技扁平風】"
+  ];
+
+  const PERSONA_PLACEHOLDERS = [
+    "[填寫人設，例如：親切幽默、專業且充滿熱情的國小老師]",
+    "[填入 2～3 個獨有特徵，例如：特定髮型／耳朵形狀、固定佩戴的配件、服裝上的標誌或文字]"
+  ];
+
+  // Apply global sidebar settings to a raw prompt template
+  function applyGlobalSettings(rawText, promptObj) {
+    let text = rawText;
+    let synced = false;
+    const handle = formatStyleHandle(state.settings.styleName);
+    const artStyle = getSelectedArtStyle();
+    const persona = (state.settings.persona || "").trim();
+
+    if (handle) {
+      STYLE_PLACEHOLDERS.forEach((ph) => {
+        if (text.includes(ph)) {
+          text = text.split(ph).join(handle);
+          synced = true;
+        }
+      });
+      // Replace @你的樣式名稱 / @樣式名稱 / @你的IP樣式名稱
+      const atRegex = /@(?:你的IP樣式名稱|你的樣式名稱|樣式名稱)/g;
+      if (atRegex.test(text)) {
+        text = text.replace(atRegex, handle);
+        synced = true;
+      }
+    }
+
+    if (artStyle) {
+      ART_STYLE_PLACEHOLDERS.forEach((ph) => {
+        if (text.includes(ph)) {
+          text = text.split(ph).join(artStyle.prompt);
+          synced = true;
+        }
+      });
+      // If user has NO styleName set, but DID choose an art style, optionally fill the general style line
+      if (!handle && promptObj && !promptObj.usesArtStyle) {
+        const genericPh = "[在此填入你的樣式名稱，例如：@你的樣式名稱，或自行描述希望的畫風與主色系]";
+        if (text.includes(genericPh)) {
+          text = text.split(genericPh).join(artStyle.prompt);
+          synced = true;
+        }
+      }
+    }
+
+    if (persona) {
+      PERSONA_PLACEHOLDERS.forEach((ph) => {
+        if (text.includes(ph)) {
+          text = text.split(ph).join(persona);
+          synced = true;
+        }
+      });
+    }
+
+    return { text, synced };
+  }
+
+  // Extract unique fillable placeholders `[...]` or `【...】` (excluding structural headers like 【主題】)
+  const STRUCTURAL_HEADERS = new Set([
+    "【畫風與質感】",
+    "【角色定位與穿搭（視覺錨點）】",
+    "【動作與表情】",
+    "【構圖與背景】",
+    "【主題】",
+    "【動作】",
+    "【場景】",
+    "【構圖】",
+    "【風格】",
+    "【文字】",
+    "【比例】",
+    "【切版硬性要求】",
+    "【教學素材】",
+    "【請你依序完成】",
+    "【第 1 話】",
+    "【第 2 話】",
+    "【雙重參考分工】",
+    "【畫面內容】",
+    "【一致性規範（防簡化錨點）】",
+    "【重新生成重點】"
+  ]);
+
+  function extractPlaceholders(text) {
+    const regex = /\[[^\[\]\n]{2,65}\]|【[^【】\n]{2,55}】/g;
+    const found = [];
+    const seen = new Set();
+    let match;
+    while ((match = regex.exec(text)) !== null) {
+      const token = match[0];
+      if (STRUCTURAL_HEADERS.has(token)) continue;
+      if (token.startsWith("【") && !token.includes("例如") && !token.includes("主標") && !token.includes("副標") && !token.includes("標題") && !token.includes("姓名") && !token.includes("結語") && !token.includes("@")) {
+        continue;
+      }
+      if (!seen.has(token)) {
+        seen.add(token);
+        found.push(token);
+      }
+    }
+    return found;
+  }
+
+  function shortFieldLabel(token) {
+    const inner = token.slice(1, -1);
+    const splitIdx = inner.search(/[，,：:（(]/);
+    let label = splitIdx > 0 ? inner.slice(0, splitIdx) : inner;
+    label = label.replace(/^(在此填入|填入|填寫|選擇一種)/, "").trim() || inner.slice(0, 14);
+    if (label.length > 16) label = label.slice(0, 16) + "…";
+    return label;
+  }
+
+  function resolvePromptText(promptObj) {
+    if (state.customOverrides[promptObj.id] !== undefined) {
+      return {
+        plainText: state.customOverrides[promptObj.id],
+        html: escapeHTML(state.customOverrides[promptObj.id]),
+        synced: false,
+        placeholders: []
+      };
+    }
+
+    const { text: afterGlobal, synced } = applyGlobalSettings(promptObj.text, promptObj);
+    const placeholders = extractPlaceholders(afterGlobal);
+    const savedMap = state.promptInputs[promptObj.id] || {};
+
+    let plainText = afterGlobal;
+    placeholders.forEach((token) => {
+      const val = (savedMap[token] || "").trim();
+      if (val) {
+        plainText = plainText.split(token).join(val);
+      }
+    });
+
+    // Build highlighted HTML safely
+    let html = escapeHTML(afterGlobal);
+    // Highlight global synced handle if present
+    const handle = formatStyleHandle(state.settings.styleName);
+    if (handle && synced) {
+      const escHandle = escapeHTML(handle);
+      html = html.split(escHandle).join(`<span class="prompt-var prompt-var--filled">${escHandle}</span>`);
+    }
+
+    placeholders.forEach((token) => {
+      const escToken = escapeHTML(token);
+      const val = (savedMap[token] || "").trim();
+      if (val) {
+        html = html
+          .split(escToken)
+          .join(`<span class="prompt-var prompt-var--filled">${escapeHTML(val)}</span>`);
+      } else {
+        html = html.split(escToken).join(`<span class="prompt-var">${escToken}</span>`);
+      }
+    });
+
+    return { plainText, html, synced, placeholders };
+  }
+
+  // Registry of currently rendered prompt cards for live updates
+  let activePromptRegistry = new Map();
+
+  function renderPromptCard(promptObj) {
+    const pid = promptObj.id;
+    activePromptRegistry.set(pid, promptObj);
+
+    const { html, synced, placeholders } = resolvePromptText(promptObj);
+    const savedMap = state.promptInputs[pid] || {};
+    const isEditing = state.customOverrides[pid] !== undefined;
+
+    const fieldsHTML =
+      !isEditing && placeholders.length > 0
+        ? `<div class="prompt-fields" data-prompt-fields="${pid}">
+            ${placeholders
+              .map((token, idx) => {
+                const val = savedMap[token] || "";
+                const inputId = `${pid}-f-${idx}`;
+                return `
+                  <div class="prompt-field-item">
+                    <label for="${inputId}">${escapeHTML(shortFieldLabel(token))}</label>
+                    <input
+                      type="text"
+                      id="${inputId}"
+                      data-prompt-id="${pid}"
+                      data-token="${escapeHTML(token)}"
+                      value="${escapeHTML(val)}"
+                      placeholder="${escapeHTML(token.slice(1, -1))}"
+                    >
+                  </div>`;
+              })
+              .join("")}
+          </div>`
+        : "";
+
+    return `
+      <div class="prompt-card" data-prompt-card="${pid}">
+        <div class="prompt-toolbar">
+          <div class="prompt-label">
+            <span>📋 ${escapeHTML(promptObj.label || "提示詞")}</span>
+            ${synced ? `<span class="prompt-synced-tag" data-synced-badge>已套用個人設定</span>` : `<span class="prompt-synced-tag" data-synced-badge hidden>已套用個人設定</span>`}
+          </div>
+          <div class="prompt-actions">
+            <button type="button" class="prompt-btn" data-action="toggle-edit" data-prompt-id="${pid}">
+              ${isEditing ? "檢視模式" : "自由編輯"}
+            </button>
+            <button type="button" class="prompt-btn" data-action="reset-prompt" data-prompt-id="${pid}" title="還原預設提示詞">
+              還原
+            </button>
+            <button type="button" class="prompt-btn prompt-btn--copy" data-action="copy-prompt" data-prompt-id="${pid}">
+              一鍵複製
+            </button>
+          </div>
+        </div>
+        ${fieldsHTML}
+        ${
+          isEditing
+            ? `<textarea class="prompt-textarea" data-prompt-textarea="${pid}">${escapeHTML(state.customOverrides[pid])}</textarea>`
+            : `<pre class="prompt-body" data-prompt-body="${pid}">${html}</pre>`
+        }
+      </div>
+    `;
+  }
+
+  function refreshAllVisiblePrompts() {
+    activePromptRegistry.forEach((promptObj, pid) => {
+      const card = document.querySelector(`[data-prompt-card="${pid}"]`);
+      if (!card) return;
+      // Re-render card smoothly without losing sidebar input focus
+      const wrapper = document.createElement("div");
+      wrapper.innerHTML = renderPromptCard(promptObj);
+      card.replaceWith(wrapper.firstElementChild);
+    });
+  }
+
+  function updateSinglePromptBody(pid) {
+    const promptObj = activePromptRegistry.get(pid);
+    if (!promptObj) return;
+    const bodyEl = document.querySelector(`[data-prompt-body="${pid}"]`);
+    if (!bodyEl) return;
+    const { html } = resolvePromptText(promptObj);
+    bodyEl.innerHTML = html;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Progress Tracking
+  // ---------------------------------------------------------------------------
+  function getProgressStats() {
+    const totalUnits = DATA.units.length;
+    const doneUnits = DATA.units.filter((u) => state.progress.units[u.id]).length;
+    const pct = Math.round((doneUnits / totalUnits) * 100);
+    return { totalUnits, doneUnits, pct };
+  }
+
+  function updateProgressUI() {
+    const { pct } = getProgressStats();
+    el.sidebarProgressText.textContent = `${pct}%`;
+    el.sidebarProgressFill.style.width = `${pct}%`;
+    el.sidebarProgressBar.setAttribute("aria-valuenow", String(pct));
+    renderSidebarNav();
+  }
+
+  function toggleUnitDone(unitId) {
+    state.progress.units[unitId] = !state.progress.units[unitId];
+    saveJSON(STORAGE_KEYS.PROGRESS, state.progress);
+    updateProgressUI();
+    const btn = document.querySelector(`[data-toggle-unit="${unitId}"]`);
+    if (btn) {
+      const isDone = !!state.progress.units[unitId];
+      btn.classList.toggle("is-done", isDone);
+      btn.innerHTML = isDone ? "✓ 已完成本單元" : "○ 標記本單元完成";
+    }
+    showToast(state.progress.units[unitId] ? "太棒了！已標記本單元完成 🎉" : "已取消完成標記");
+  }
+
+  // ---------------------------------------------------------------------------
+  // Sidebar Navigation Rendering
+  // ---------------------------------------------------------------------------
+  function renderSidebarNav() {
+    const homeActive = state.route === "home" ? "is-active" : "";
+    let html = `
+      <a href="#home" class="nav-home-link ${homeActive}" data-nav="home">
+        <span aria-hidden="true">🏠</span>
+        <span>課程總覽首頁</span>
+      </a>
+    `;
+
+    DATA.groups.forEach((grp) => {
+      const groupUnits = DATA.units.filter((u) => u.group === grp.id);
+      html += `
+        <div class="nav-group">
+          <div class="nav-group-title">
+            <span aria-hidden="true">${grp.icon}</span>
+            <span>${escapeHTML(grp.label)}</span>
+          </div>
+          <ul class="nav-list">
+            ${groupUnits
+              .map((u) => {
+                const active = state.route === u.id ? "is-active" : "";
+                const done = state.progress.units[u.id];
+                return `
+                  <li>
+                    <a href="#${u.id}" class="nav-link ${active}" data-nav="${u.id}">
+                      <span class="nav-link-left">
+                        <span aria-hidden="true">${u.icon}</span>
+                        <span class="nav-link-text">${escapeHTML(u.shortTitle)}</span>
+                      </span>
+                      ${done ? `<span class="nav-done-badge" title="已完成">✓</span>` : ""}
+                    </a>
+                  </li>
+                `;
+              })
+              .join("")}
+          </ul>
+        </div>
+      `;
+    });
+
+    el.sidebarNav.innerHTML = html;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Page Renderers
+  // ---------------------------------------------------------------------------
+  function renderHomePage() {
+    activePromptRegistry.clear();
+    const { totalUnits, doneUnits, pct } = getProgressStats();
+    const totalPrompts = countAllPrompts();
+
+    let groupsHTML = "";
+    DATA.groups.forEach((grp) => {
+      const units = DATA.units.filter((u) => u.group === grp.id);
+      groupsHTML += `
+        <section class="home-group">
+          <h2 class="home-group-heading">
+            <span aria-hidden="true">${grp.icon}</span>
+            <span>${escapeHTML(grp.label)}</span>
+          </h2>
+          <div class="unit-grid">
+            ${units
+              .map((u) => {
+                const isDone = !!state.progress.units[u.id];
+                return `
+                  <a href="#${u.id}" class="unit-card" data-nav="${u.id}">
+                    <div class="unit-card-head">
+                      <span class="unit-icon" aria-hidden="true">${u.icon}</span>
+                      <span class="unit-badge ${isDone ? "is-done" : ""}">
+                        ${isDone ? "✓ 已完成" : escapeHTML(u.badge)}
+                      </span>
+                    </div>
+                    <h3>${escapeHTML(u.shortTitle)}</h3>
+                    <p>${escapeHTML(u.subtitle)}</p>
+                  </a>
+                `;
+              })
+              .join("")}
+          </div>
+        </section>
+      `;
+    });
+
+    el.pageContainer.innerHTML = `
+      <section class="hero-card">
+        <div class="hero-top">
+          <div class="brand-logo-pill brand-logo-pill--lg">
+            <img src="assets/images/logo.png" alt="ㄚ亮笑長練功坊 Logo">
+          </div>
+          <div>
+            <span class="hero-kicker">🍌 ㄚ亮笑長練功坊製作・全功能實戰互動手冊</span>
+            <h1>${escapeHTML(DATA.meta.title)}</h1>
+          </div>
+        </div>
+        <p class="hero-subtitle">${escapeHTML(DATA.meta.subtitle)}<br>在左側欄填一次您的 <strong>@樣式名稱</strong> 與常用畫風，全站提示詞立即自動套用、一鍵複製帶走！</p>
+        <div class="hero-actions">
+          <a href="#prep" class="btn btn-primary" data-nav="prep">📋 從「課前準備」開始</a>
+          <a href="#ip-style" class="btn btn-secondary" data-nav="ip-style">🧑‍🎨 直接打造專屬 IP</a>
+          <a href="#appendix#appendix-styles" class="btn btn-secondary" data-internal="appendix#appendix-styles">🎨 瀏覽 14 種畫風庫</a>
+        </div>
+      </section>
+
+      <section class="home-stats" aria-label="課程資訊摘要">
+        <div class="stat-card">
+          <div class="stat-label">完整實戰單元</div>
+          <div class="stat-value">${totalUnits} 章節</div>
+          <div class="stat-sub">涵蓋 IP、編輯器與 6 大教學延伸應用</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">可一鍵複製提示詞</div>
+          <div class="stat-value">${totalPrompts}+ 組</div>
+          <div class="stat-sub">支援側欄連動與即時填空微調</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">我的研習進度</div>
+          <div class="stat-value">${doneUnits} / ${totalUnits}（${pct}%）</div>
+          <div class="stat-sub">自動儲存在本機瀏覽器</div>
+        </div>
+      </section>
+
+      ${groupsHTML}
+    `;
+  }
+
+  function countAllPrompts() {
+    let count = 0;
+    DATA.units.forEach((u) => {
+      u.sections.forEach((s) => {
+        if (s.prompts) count += s.prompts.length;
+        if (s.subsections) {
+          s.subsections.forEach((sub) => {
+            if (sub.prompt) count += 1;
+          });
+        }
+      });
+    });
+    return count;
+  }
+
+  function renderUnitPage(unit) {
+    activePromptRegistry.clear();
+    const isDone = !!state.progress.units[unit.id];
+    const idx = DATA.units.findIndex((u) => u.id === unit.id);
+    const prevUnit = idx > 0 ? DATA.units[idx - 1] : null;
+    const nextUnit = idx < DATA.units.length - 1 ? DATA.units[idx + 1] : null;
+
+    const tocHTML =
+      unit.sections.length > 1
+        ? `<div class="toc-pills" aria-label="本章快速跳轉">
+            ${unit.sections
+              .map(
+                (s) =>
+                  `<button type="button" class="toc-pill" data-scroll-to="${s.id}">${escapeHTML(s.title)}</button>`
+              )
+              .join("")}
+          </div>`
+        : "";
+
+    const sectionsHTML = unit.sections.map((sec) => renderSection(sec)).join("");
+
+    el.pageContainer.innerHTML = `
+      <header class="unit-header">
+        <div class="unit-header-top">
+          <span class="unit-kicker">${unit.icon} ${escapeHTML(unit.badge)}</span>
+          <button type="button" class="unit-complete-toggle ${isDone ? "is-done" : ""}" data-toggle-unit="${unit.id}">
+            ${isDone ? "✓ 已完成本單元" : "○ 標記本單元完成"}
+          </button>
+        </div>
+        <h1>${escapeHTML(unit.title)}</h1>
+        <p>${escapeHTML(unit.subtitle)}</p>
+        ${tocHTML}
+      </header>
+
+      ${sectionsHTML}
+
+      <nav class="unit-pager" aria-label="章節上下頁切換">
+        ${
+          prevUnit
+            ? `<a href="#${prevUnit.id}" class="pager-btn" data-nav="${prevUnit.id}">
+                <span class="pager-dir">← 上一個單元</span>
+                <span class="pager-title">${prevUnit.icon} ${escapeHTML(prevUnit.shortTitle)}</span>
+              </a>`
+            : `<a href="#home" class="pager-btn" data-nav="home">
+                <span class="pager-dir">← 返回</span>
+                <span class="pager-title">🏠 課程總覽首頁</span>
+              </a>`
+        }
+        ${
+          nextUnit
+            ? `<a href="#${nextUnit.id}" class="pager-btn pager-btn--next" data-nav="${nextUnit.id}">
+                <span class="pager-dir">下一個單元 →</span>
+                <span class="pager-title">${nextUnit.icon} ${escapeHTML(nextUnit.shortTitle)}</span>
+              </a>`
+            : `<a href="#home" class="pager-btn pager-btn--next" data-nav="home">
+                <span class="pager-dir">完成全部章節 →</span>
+                <span class="pager-title">🏠 回到課程總覽首頁</span>
+              </a>`
+        }
+      </nav>
+    `;
+  }
+
+  function renderSection(sec) {
+    let body = "";
+
+    if (sec.callout) {
+      const cls =
+        sec.callout.type === "warning"
+          ? "callout--warning"
+          : sec.callout.type === "tip"
+          ? "callout--tip"
+          : "";
+      body += `
+        <div class="callout ${cls}">
+          <div class="callout-title">${escapeHTML(sec.callout.title)}</div>
+          <div>${escapeHTML(sec.callout.text)}</div>
+        </div>
+      `;
+    }
+
+    if (sec.links && sec.links.length > 0) {
+      body += `<div class="link-row">
+        ${sec.links
+          .map((lnk) => {
+            if (lnk.internalTarget) {
+              return `<button type="button" class="link-chip" data-internal="${escapeHTML(lnk.internalTarget)}">${escapeHTML(lnk.label)} →</button>`;
+            }
+            return `<a href="${escapeHTML(lnk.url)}" class="link-chip" target="_blank" rel="noopener noreferrer">${escapeHTML(lnk.label)} ↗</a>`;
+          })
+          .join("")}
+      </div>`;
+    }
+
+    if (sec.checklist && sec.checklist.length > 0) {
+      body += `<ul class="checklist">
+        ${sec.checklist
+          .map((item) => {
+            const checked = !!state.progress.checks[item.id];
+            return `
+              <li>
+                <label class="checklist-item ${checked ? "is-checked" : ""}">
+                  <input type="checkbox" data-check-id="${item.id}" ${checked ? "checked" : ""}>
+                  <span>
+                    <span class="checklist-title">${escapeHTML(item.title)}</span>
+                    ${item.detail ? `<span class="checklist-detail">${escapeHTML(item.detail)}</span>` : ""}
+                  </span>
+                </label>
+              </li>
+            `;
+          })
+          .join("")}
+      </ul>`;
+    }
+
+    if (sec.bullets && sec.bullets.length > 0) {
+      body += `<ul class="content-bullets">
+        ${sec.bullets.map((b) => `<li>${escapeHTML(b)}</li>`).join("")}
+      </ul>`;
+    }
+
+    if (sec.prompts && sec.prompts.length > 0) {
+      body += sec.prompts.map((p) => renderPromptCard(p)).join("");
+    }
+
+    if (sec.images && sec.images.length > 0) {
+      body += renderImageGrid(sec.images);
+    }
+
+    if (sec.subsections && sec.subsections.length > 0) {
+      body += sec.subsections
+        .map((sub) => {
+          return `
+            <div class="subsection">
+              <h3>${escapeHTML(sub.title)}</h3>
+              ${sub.note ? `<p class="subsection-note">${escapeHTML(sub.note)}</p>` : ""}
+              ${sub.prompt ? renderPromptCard(sub.prompt) : ""}
+              ${sub.image ? renderImageGrid([sub.image]) : ""}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    if (sec.quotePicker) {
+      body += `
+        <div class="quote-grid">
+          ${DATA.sarcasticQuotes
+            .map(
+              (q, i) => `
+              <button type="button" class="quote-card" data-pick-quote="${escapeHTML(q)}">
+                <span class="quote-text">${i + 1}. 「${escapeHTML(q)}」</span>
+                <span class="quote-action">⚡ 點擊帶入上方圖卡提示詞並複製</span>
+              </button>
+            `
+            )
+            .join("")}
+        </div>
+      `;
+    }
+
+    if (sec.styleGallery) {
+      body += `
+        <div class="style-gallery" id="style-gallery">
+          ${DATA.artStyles
+            .map((st, idx) => {
+              const isSelected = state.settings.artStyleId === st.id;
+              return `
+                <article class="style-card ${isSelected ? "is-selected" : ""}" data-style-card="${st.id}">
+                  <div>
+                    <h3>${idx + 1}. ${escapeHTML(st.name)}</h3>
+                    <div class="style-tags">
+                      ${st.tags.map((t) => `<span class="style-tag">#${escapeHTML(t)}</span>`).join("")}
+                    </div>
+                    <p class="style-desc">${escapeHTML(st.prompt)}</p>
+                  </div>
+                  <div class="style-card-actions">
+                    <button type="button" class="btn btn-sm btn-primary" data-copy-style="${st.id}">複製畫風</button>
+                    <button type="button" class="btn btn-sm btn-secondary" data-select-style="${st.id}">
+                      ${isSelected ? "✓ 目前預設畫風" : "設為側欄預設"}
+                    </button>
+                  </div>
+                </article>
+              `;
+            })
+            .join("")}
+        </div>
+      `;
+    }
+
+    return `
+      <section class="section-card" id="${escapeHTML(sec.id)}">
+        <h2 class="section-title">${escapeHTML(sec.title)}</h2>
+        ${body}
+      </section>
+    `;
+  }
+
+  function renderImageGrid(images) {
+    return `
+      <div class="image-grid">
+        ${images
+          .map(
+            (img) => `
+            <figure class="example-figure">
+              <button type="button" class="example-img-btn" data-lightbox-src="${escapeHTML(img.src)}" data-lightbox-caption="${escapeHTML(img.caption)}">
+                <img src="${escapeHTML(img.src)}" alt="${escapeHTML(img.caption)}" loading="lazy">
+              </button>
+              <figcaption>
+                <span>${escapeHTML(img.caption)}</span>
+                <span aria-hidden="true">🔍</span>
+              </figcaption>
+            </figure>
+          `
+          )
+          .join("")}
+      </div>
+    `;
+  }
+
+  function syncStyleGalleryCards() {
+    document.querySelectorAll("[data-style-card]").forEach((card) => {
+      const sid = card.getAttribute("data-style-card");
+      const isSelected = state.settings.artStyleId === sid;
+      card.classList.toggle("is-selected", isSelected);
+      const btn = card.querySelector("[data-select-style]");
+      if (btn) {
+        btn.textContent = isSelected ? "✓ 目前預設畫風" : "設為側欄預設";
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Router
+  // ---------------------------------------------------------------------------
+  function navigateTo(target, pushHash = true) {
+    const [rawUnit, anchor] = target.replace(/^#/, "").split("#");
+    const unitId = rawUnit || "home";
+    const validUnit = DATA.units.find((u) => u.id === unitId);
+
+    state.route = validUnit ? validUnit.id : "home";
+    state.sectionAnchor = anchor || null;
+
+    if (pushHash) {
+      const nextHash = state.sectionAnchor ? `#${state.route}#${state.sectionAnchor}` : `#${state.route}`;
+      if (location.hash !== nextHash) {
+        history.pushState(null, "", nextHash);
+      }
+    }
+
+    renderSidebarNav();
+    if (state.route === "home") {
+      renderHomePage();
+    } else {
+      renderUnitPage(validUnit);
+    }
+
+    closeMobileSidebar();
+
+    if (state.sectionAnchor) {
+      requestAnimationFrame(() => scrollToSection(state.sectionAnchor));
+    } else {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }
+
+  function scrollToSection(sectionId) {
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    target.classList.remove("is-highlighted");
+    void target.offsetWidth;
+    target.classList.add("is-highlighted");
+  }
+
+  // ---------------------------------------------------------------------------
+  // Global Search
+  // ---------------------------------------------------------------------------
+  function buildSearchIndex() {
+    const items = [];
+    DATA.units.forEach((u) => {
+      items.push({
+        title: `${u.icon} ${u.title}`,
+        meta: `章節・${u.badge}`,
+        target: u.id,
+        haystack: `${u.title} ${u.shortTitle} ${u.subtitle}`.toLowerCase()
+      });
+      u.sections.forEach((s) => {
+        let promptText = "";
+        if (s.prompts) promptText += s.prompts.map((p) => `${p.label || ""} ${p.text}`).join(" ");
+        if (s.subsections) {
+          promptText += s.subsections
+            .map((sub) => `${sub.title} ${sub.note || ""} ${sub.prompt ? sub.prompt.text : ""}`)
+            .join(" ");
+        }
+        items.push({
+          title: s.title,
+          meta: `${u.icon} ${u.shortTitle}`,
+          target: `${u.id}#${s.id}`,
+          haystack: `${s.title} ${(s.bullets || []).join(" ")} ${promptText}`.toLowerCase()
+        });
+      });
+    });
+
+    DATA.artStyles.forEach((st) => {
+      items.push({
+        title: `🎨 ${st.name}`,
+        meta: "附錄・14 種藝術風格庫",
+        target: "appendix#appendix-styles",
+        haystack: `${st.name} ${st.tags.join(" ")} ${st.prompt}`.toLowerCase()
+      });
+    });
+
+    return items;
+  }
+
+  function initSearch() {
+    const index = buildSearchIndex();
+
+    const runSearch = () => {
+      const q = el.searchInput.value.trim().toLowerCase();
+      el.searchClearBtn.hidden = !q;
+      if (!q) {
+        el.searchResults.hidden = true;
+        el.searchResults.innerHTML = "";
+        return;
+      }
+
+      const matches = index.filter((item) => item.haystack.includes(q)).slice(0, 12);
+      if (matches.length === 0) {
+        el.searchResults.innerHTML = `<div class="search-empty">找不到符合「${escapeHTML(q)}」的講義或提示詞</div>`;
+      } else {
+        el.searchResults.innerHTML = matches
+          .map(
+            (m) => `
+            <button type="button" class="search-result-item" data-search-target="${escapeHTML(m.target)}">
+              <span class="search-result-title">${escapeHTML(m.title)}</span>
+              <span class="search-result-meta">${escapeHTML(m.meta)}</span>
+            </button>
+          `
+          )
+          .join("");
+      }
+      el.searchResults.hidden = false;
+    };
+
+    el.searchInput.addEventListener("input", runSearch);
+    el.searchClearBtn.addEventListener("click", () => {
+      el.searchInput.value = "";
+      runSearch();
+      el.searchInput.focus();
+    });
+
+    el.searchResults.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-search-target]");
+      if (!btn) return;
+      const target = btn.getAttribute("data-search-target");
+      el.searchResults.hidden = true;
+      navigateTo(target);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".sidebar-search")) {
+        el.searchResults.hidden = true;
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Lightbox Dialog
+  // ---------------------------------------------------------------------------
+  function openLightbox(src, caption) {
+    el.lightboxImg.src = src;
+    el.lightboxImg.alt = caption || "範例圖片預覽";
+    el.lightboxCaption.textContent = caption || "範例圖片預覽";
+    if (typeof el.lightbox.showModal === "function") {
+      el.lightbox.showModal();
+    } else {
+      el.lightbox.setAttribute("open", "");
+    }
+  }
+
+  function closeLightbox() {
+    if (typeof el.lightbox.close === "function") {
+      el.lightbox.close();
+    } else {
+      el.lightbox.removeAttribute("open");
+    }
+  }
+
+  function initLightbox() {
+    el.lightboxCloseBtn.addEventListener("click", closeLightbox);
+    el.lightbox.addEventListener("click", (e) => {
+      if (e.target === el.lightbox) closeLightbox();
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Mobile Drawer
+  // ---------------------------------------------------------------------------
+  function openMobileSidebar() {
+    el.sidebar.classList.add("is-open");
+    el.sidebarBackdrop.hidden = false;
+    el.mobileMenuBtn.setAttribute("aria-expanded", "true");
+  }
+
+  function closeMobileSidebar() {
+    el.sidebar.classList.remove("is-open");
+    el.sidebarBackdrop.hidden = true;
+    el.mobileMenuBtn.setAttribute("aria-expanded", "false");
+  }
+
+  // ---------------------------------------------------------------------------
+  // Global Event Delegation
+  // ---------------------------------------------------------------------------
+  function initEventDelegation() {
+    el.mobileMenuBtn.addEventListener("click", () => {
+      if (el.sidebar.classList.contains("is-open")) {
+        closeMobileSidebar();
+      } else {
+        openMobileSidebar();
+      }
+    });
+    el.sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && el.sidebar.classList.contains("is-open")) {
+        closeMobileSidebar();
+      }
+    });
+
+    // Click delegation across the document
+    document.addEventListener("click", async (e) => {
+      // Internal hash navigation links
+      const navEl = e.target.closest("[data-nav]");
+      if (navEl) {
+        e.preventDefault();
+        navigateTo(navEl.getAttribute("data-nav"));
+        return;
+      }
+
+      // Internal cross-links (unit#section)
+      const internalBtn = e.target.closest("[data-internal]");
+      if (internalBtn) {
+        e.preventDefault();
+        navigateTo(internalBtn.getAttribute("data-internal"));
+        return;
+      }
+
+      // Section TOC pills
+      const scrollBtn = e.target.closest("[data-scroll-to]");
+      if (scrollBtn) {
+        scrollToSection(scrollBtn.getAttribute("data-scroll-to"));
+        return;
+      }
+
+      // Toggle unit completion
+      const toggleUnitBtn = e.target.closest("[data-toggle-unit]");
+      if (toggleUnitBtn) {
+        toggleUnitDone(toggleUnitBtn.getAttribute("data-toggle-unit"));
+        return;
+      }
+
+      // Prompt card actions
+      const actionBtn = e.target.closest("[data-action]");
+      if (actionBtn) {
+        const action = actionBtn.getAttribute("data-action");
+        const pid = actionBtn.getAttribute("data-prompt-id");
+        const promptObj = activePromptRegistry.get(pid);
+        if (!promptObj) return;
+
+        if (action === "copy-prompt") {
+          const { plainText } = resolvePromptText(promptObj);
+          const ok = await copyToClipboard(plainText);
+          showToast(ok ? "✓ 已複製提示詞！直接貼到 Gemini 使用" : "複製失敗，請手動選取複製");
+        } else if (action === "toggle-edit") {
+          if (state.customOverrides[pid] !== undefined) {
+            delete state.customOverrides[pid];
+          } else {
+            const { plainText } = resolvePromptText(promptObj);
+            state.customOverrides[pid] = plainText;
+          }
+          const card = document.querySelector(`[data-prompt-card="${pid}"]`);
+          if (card) {
+            const wrap = document.createElement("div");
+            wrap.innerHTML = renderPromptCard(promptObj);
+            card.replaceWith(wrap.firstElementChild);
+          }
+        } else if (action === "reset-prompt") {
+          delete state.customOverrides[pid];
+          delete state.promptInputs[pid];
+          saveJSON(STORAGE_KEYS.PROMPT_INPUTS, state.promptInputs);
+          const card = document.querySelector(`[data-prompt-card="${pid}"]`);
+          if (card) {
+            const wrap = document.createElement("div");
+            wrap.innerHTML = renderPromptCard(promptObj);
+            card.replaceWith(wrap.firstElementChild);
+          }
+          showToast("已還原此提示詞的預設內容");
+        }
+        return;
+      }
+
+      // Image Lightbox trigger
+      const imgBtn = e.target.closest("[data-lightbox-src]");
+      if (imgBtn) {
+        openLightbox(
+          imgBtn.getAttribute("data-lightbox-src"),
+          imgBtn.getAttribute("data-lightbox-caption")
+        );
+        return;
+      }
+
+      // Sarcastic quote quick-pick
+      const quoteBtn = e.target.closest("[data-pick-quote]");
+      if (quoteBtn) {
+        const quote = quoteBtn.getAttribute("data-pick-quote");
+        const pid = "p-poster-quote";
+        const token = "[填入你的金句，例如：慢一點沒關係，最重要的是每天都在前進！]";
+        if (!state.promptInputs[pid]) state.promptInputs[pid] = {};
+        state.promptInputs[pid][token] = quote;
+        delete state.customOverrides[pid];
+        saveJSON(STORAGE_KEYS.PROMPT_INPUTS, state.promptInputs);
+
+        // Update input value & body
+        const card = document.querySelector(`[data-prompt-card="${pid}"]`);
+        const promptObj = activePromptRegistry.get(pid);
+        if (card && promptObj) {
+          const wrap = document.createElement("div");
+          wrap.innerHTML = renderPromptCard(promptObj);
+          card.replaceWith(wrap.firstElementChild);
+          const { plainText } = resolvePromptText(promptObj);
+          await copyToClipboard(plainText);
+          showToast(`已帶入「${quote.slice(0, 12)}…」並複製完整提示詞！`);
+        }
+        return;
+      }
+
+      // Art style copy / set default
+      const copyStyleBtn = e.target.closest("[data-copy-style]");
+      if (copyStyleBtn) {
+        const st = DATA.artStyles.find((s) => s.id === copyStyleBtn.getAttribute("data-copy-style"));
+        if (st) {
+          await copyToClipboard(st.prompt);
+          showToast(`✓ 已複製畫風「${st.name}」`);
+        }
+        return;
+      }
+
+      const selectStyleBtn = e.target.closest("[data-select-style]");
+      if (selectStyleBtn) {
+        const sid = selectStyleBtn.getAttribute("data-select-style");
+        const st = DATA.artStyles.find((s) => s.id === sid);
+        if (st) {
+          state.settings.artStyleId = sid;
+          el.settingArtStyle.value = sid;
+          saveJSON(STORAGE_KEYS.SETTINGS, state.settings);
+          updateSettingsStatus();
+          syncStyleGalleryCards();
+          showToast(`✨ 已將「${st.name}」設為全站常用畫風`);
+        }
+      }
+    });
+
+    // Input delegation for inline prompt fields & free-edit textarea
+    document.addEventListener("input", (e) => {
+      const fieldInput = e.target.closest("[data-prompt-id][data-token]");
+      if (fieldInput) {
+        const pid = fieldInput.getAttribute("data-prompt-id");
+        const token = fieldInput.getAttribute("data-token");
+        if (!state.promptInputs[pid]) state.promptInputs[pid] = {};
+        state.promptInputs[pid][token] = fieldInput.value;
+        saveJSON(STORAGE_KEYS.PROMPT_INPUTS, state.promptInputs);
+        updateSinglePromptBody(pid);
+        return;
+      }
+
+      const ta = e.target.closest("[data-prompt-textarea]");
+      if (ta) {
+        const pid = ta.getAttribute("data-prompt-textarea");
+        state.customOverrides[pid] = ta.value;
+      }
+    });
+
+    // Checkbox delegation for prep checklist
+    document.addEventListener("change", (e) => {
+      const chk = e.target.closest("[data-check-id]");
+      if (!chk) return;
+      const cid = chk.getAttribute("data-check-id");
+      state.progress.checks[cid] = chk.checked;
+      saveJSON(STORAGE_KEYS.PROGRESS, state.progress);
+      const label = chk.closest(".checklist-item");
+      if (label) label.classList.toggle("is-checked", chk.checked);
+
+      // Auto-complete prep unit if all prep items checked
+      const prepUnit = DATA.units.find((u) => u.id === "prep");
+      if (prepUnit) {
+        const allIds = prepUnit.sections.flatMap((s) => (s.checklist || []).map((c) => c.id));
+        const allDone = allIds.length > 0 && allIds.every((id) => state.progress.checks[id]);
+        if (allDone && !state.progress.units.prep) {
+          state.progress.units.prep = true;
+          saveJSON(STORAGE_KEYS.PROGRESS, state.progress);
+          updateProgressUI();
+          const btn = document.querySelector('[data-toggle-unit="prep"]');
+          if (btn) {
+            btn.classList.add("is-done");
+            btn.innerHTML = "✓ 已完成本單元";
+          }
+          showToast("🎉 課前準備全部完成！已自動標記本單元完成");
+        }
+      }
+    });
+
+    window.addEventListener("hashchange", () => {
+      navigateTo(location.hash || "home", false);
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Bootstrap
+  // ---------------------------------------------------------------------------
+  function init() {
+    initTheme();
+    initSettingsPanel();
+    initSearch();
+    initLightbox();
+    initEventDelegation();
+    updateProgressUI();
+    navigateTo(location.hash || "home", false);
+  }
+
+  init();
+})();
