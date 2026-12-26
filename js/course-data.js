@@ -832,7 +832,7 @@ window.COURSE_DATA = {
                 { token: "[填入主題]", label: "短影音主題", defaultValue: "登革熱防治" },
                 { token: "[影片秒數]", label: "預計秒數", defaultValue: "30" }
               ],
-              text: `我要製作一個 [影片秒數] 秒左右的短影音(Reels)，主題是「[填入主題]」，請上網查詢相關資料，幫我撰寫分鏡圖與旁白腳本。`
+              text: `我要製作一個 [影片秒數] 秒左右的短影音(Reels)，主題是「[填入主題]」，請上網查詢相關資料，幫我用表格呈現撰寫：分鏡秒數、景別與畫面設計 (分鏡)與畫面字幕 (字卡)、旁白腳本、音效 / 音樂建議，若有其他建議內容亦可加入。`
             }
           ]
         },
@@ -872,8 +872,11 @@ window.COURSE_DATA = {
         {
           id: "reels-step-4",
           title: "4. Google Flow 圖生影片 & Scenebuilder 串接",
+          links: [
+            { label: "🎬 前往 Google Flow 官網（flow.google）", url: "https://flow.google" }
+          ],
           bullets: [
-            "建立專案：登入 Google Flow 後點選「建立新專案（New Project）」。",
+            "建立專案：登入 [Google Flow](https://flow.google) 後點選「建立新專案（New Project）」。",
             "切換模式與模型（關鍵設定）：在下方提示詞框點選模型名稱（預設為生圖用的 Nano Banana Pro），先切換成「影片 / Video」→ 選擇「影格 / Frames」（首尾幀圖生影）。",
             "參數設定：點擊設定圖示調整長寬比（9:16 或 16:9）、輸出數量（建議先選 1 省點數）、模型（先用 Veo Lite［建議］或 Omni Flash 360p 測試）與秒數。",
             "上傳素材與輸入提示詞：在「影格 / Frames」模式下，將首幀圖拖曳至「開始建立或將媒體拖曳到這裡 / Add start frame」，輸入英文或簡短中文的運鏡＋單一動作描述（若要原生配音，可一併寫出對白與環境音，或用 @Voice 指定聲線），點擊 Generate。",

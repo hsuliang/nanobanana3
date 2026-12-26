@@ -790,8 +790,13 @@
     }
 
     if (sec.bullets && sec.bullets.length > 0) {
+      const renderInlineLinks = (str) =>
+        escapeHTML(str).replace(
+          /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+          '<a href="$2" target="_blank" rel="noopener noreferrer">$1 ↗</a>'
+        );
       body += `<ul class="content-bullets">
-        ${sec.bullets.map((b) => `<li>${escapeHTML(b)}</li>`).join("")}
+        ${sec.bullets.map((b) => `<li>${renderInlineLinks(b)}</li>`).join("")}
       </ul>`;
     }
 
