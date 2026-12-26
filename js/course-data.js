@@ -856,8 +856,19 @@ window.COURSE_DATA = {
           }
         },
         {
+          id: "reels-step-i2v",
+          title: "3. 生成圖生影提示詞",
+          prompts: [
+            {
+              id: "p-reels-i2v",
+              label: "Google Flow 圖生影提示詞",
+              text: `我要把首幀圖用 Google Flow 做圖生影，請幫我生成以上每一個分鏡的運鏡 + 動作描述及對白提示詞`
+            }
+          ]
+        },
+        {
           id: "reels-step-3",
-          title: "3. 製作 Skill（非必要）",
+          title: "4. 製作 Skill（非必要）",
           links: [
             { label: "㊙️ 直接用ㄚ亮做的短影音生成器 Skill", internalTarget: "appendix#appendix-skill-reels" }
           ],
@@ -871,7 +882,7 @@ window.COURSE_DATA = {
         },
         {
           id: "reels-step-4",
-          title: "4. Google Flow 圖生影片 & Scenebuilder 串接",
+          title: "5. Google Flow 圖生影片 & Scenebuilder 串接",
           links: [
             { label: "🎬 前往 Google Flow 官網（flow.google）", url: "https://flow.google" }
           ],
@@ -891,7 +902,7 @@ window.COURSE_DATA = {
         },
         {
           id: "reels-step-5",
-          title: "5. 旁白語音生成方案一：Luvvoice（免登入台灣腔）",
+          title: "6. 旁白語音生成方案一：Luvvoice（免登入台灣腔）",
           links: [
             { label: "🔊 前往 Luvvoice 繁體中文官網", url: "https://luvvoice.com/zh_tw" }
           ],
@@ -905,14 +916,14 @@ window.COURSE_DATA = {
         },
         {
           id: "reels-step-6",
-          title: "6. 旁白語音生成方案二：Canva 內建錄音／手機錄音",
+          title: "7. 旁白語音生成方案二：Canva 內建錄音／手機錄音",
           bullets: [
             "在 Canva 左側工具列點選「上傳」→「錄製自己」（或用手機語音備忘錄錄音後上傳），直接照著文字稿唸出，語氣會更生動有溫度。"
           ]
         },
         {
           id: "reels-step-7",
-          title: "7. Canva 3 分鐘組裝成片",
+          title: "8. Canva 3 分鐘組裝成片",
           bullets: [
             "建立專案：開啟 Canva，建立「行動裝置影片 / Reels (1080×1920)」。",
             "匯入素材：上傳生成的每一張首幀圖（或影片片段）與 MP3 旁白音檔。",
