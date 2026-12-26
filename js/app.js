@@ -618,8 +618,8 @@
               <li>
                 <span class="hl-icon" aria-hidden="true">🎁</span>
                 <div class="hl-body">
-                  <strong>七大教學延伸應用</strong>
-                  <span>貼圖、Reels、AI Agent、簡報、四格漫畫、榮譽卡與海報</span>
+                  <strong>八大教學延伸應用</strong>
+                  <span>貼圖、Reels、AI Agent、Muse、簡報、漫畫、榮譽卡與海報</span>
                 </div>
               </li>
             </ul>
