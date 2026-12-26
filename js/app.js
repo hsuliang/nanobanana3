@@ -808,6 +808,10 @@
       body += renderImageGrid(sec.images);
     }
 
+    if (sec.videos && sec.videos.length > 0) {
+      body += renderVideoGrid(sec.videos);
+    }
+
     if (sec.subsections && sec.subsections.length > 0) {
       body += sec.subsections
         .map((sub) => {
@@ -890,6 +894,27 @@
               <figcaption>
                 <span>${escapeHTML(img.caption)}</span>
                 <span aria-hidden="true">🔍</span>
+              </figcaption>
+            </figure>
+          `
+          )
+          .join("")}
+      </div>
+    `;
+  }
+
+  function renderVideoGrid(videos) {
+    return `
+      <div class="video-grid">
+        ${videos
+          .map(
+            (vid) => `
+            <figure class="video-card">
+              <div class="video-frame">
+                <video controls playsinline preload="metadata" src="${escapeHTML(vid.src)}"></video>
+              </div>
+              <figcaption>
+                <span>🎬 ${escapeHTML(vid.title)}</span>
               </figcaption>
             </figure>
           `

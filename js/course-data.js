@@ -827,12 +827,13 @@ window.COURSE_DATA = {
           prompts: [
             {
               id: "p-reels-script",
-              label: "30 秒 Reels 分鏡與旁白腳本提示詞",
+              label: "30 秒 Reels 分鏡表與旁白腳本提示詞",
               fields: [
+                { token: "[影片秒數]", label: "預計秒數", defaultValue: "30" },
                 { token: "[填入主題]", label: "短影音主題", defaultValue: "登革熱防治" },
-                { token: "[影片秒數]", label: "預計秒數", defaultValue: "30" }
+                { token: "[分鏡幕數]", label: "分鏡幕數", defaultValue: "4" }
               ],
-              text: `我要製作一個 [影片秒數] 秒左右的短影音(Reels)，主題是「[填入主題]」，請上網查詢相關資料，幫我用表格呈現撰寫：分鏡秒數、景別與畫面設計 (分鏡)與畫面字幕 (字卡)、旁白腳本、音效 / 音樂建議，若有其他建議內容亦可加入。`
+              text: `我要製作一個 [影片秒數] 秒左右的短影音(Reels)，主題是「[填入主題]」，請上網查詢相關資料，幫我用表格呈現，幫我撰寫 [分鏡幕數] 幕分鏡表，包括：分鏡秒數、景別與畫面設計(分鏡)與畫面字幕(字卡)、旁白腳本、音效/音樂建議，若有其他建議內容亦可加入。記得旁白的字數必須符合每一幕秒數的語速。`
             }
           ]
         },
@@ -842,35 +843,52 @@ window.COURSE_DATA = {
           prompts: [
             {
               id: "p-reels-frames",
-              label: "批次生成 9:16 首幀圖提示詞",
+              label: "批次生成 9:16 示意圖／首幀圖提示詞",
               fields: [
-                { token: "[填入幕數]", label: "分鏡幕數", defaultValue: "4" }
+                { token: "[填入幕數]", label: "分鏡幕數", defaultValue: "4" },
+                { token: "[是否壓重點字卡]", label: "生圖是否壓重點字卡", defaultValue: "不要" }
               ],
-              text: `幫我用 @你的樣式名稱 一次生出這 [填入幕數] 幕的 9:16 首幀圖。`
+              text: `幫我用 @你的樣式名稱 一次生出這 [填入幕數] 幕的 9:16 示意圖或首幀圖，生圖[是否壓重點字卡]壓重點字卡，若有壓重點字卡時，請避開 Reels 底部貼文與介面遮擋區域。`
             }
           ],
           callout: {
             type: "tip",
             title: "💡 品質控管小技巧",
-            text: "如果不放心品質，可以先生成第一幕首幀圖確認角色與畫風滿意後，再生成剩下的首幀圖。"
+            text: "如果不放心品質，可以先生成第一幕示意圖或首幀圖確認角色與畫風滿意後，再生成剩下的首幀圖。"
           }
         },
         {
-          id: "reels-step-i2v",
-          title: "3. 生成圖生影提示詞",
+          id: "reels-step-narration",
+          title: "3. 生成可複製的旁白",
           prompts: [
             {
-              id: "p-reels-i2v",
-              label: "Google Flow 圖生影提示詞",
-              text: `我要把首幀圖用 Google Flow 做圖生影，請幫我生成以上每一個分鏡的運鏡 + 動作描述及對白提示詞`
+              id: "p-reels-narration",
+              label: "整理純文字旁白提示詞",
+              text: `請列出每一幕的旁白腳本以便複製，不需要幕別`
             }
           ]
         },
         {
+          id: "reels-step-i2v",
+          title: "4. 生成圖生影提示詞（選用）",
+          prompts: [
+            {
+              id: "p-reels-i2v",
+              label: "Google Flow 圖生影提示詞",
+              text: `我要把首幀圖用 Google Flow 做圖生影，請幫我生成以上每一個分鏡的運鏡 + 動作描述的提示詞，不需加語音。`
+            }
+          ],
+          callout: {
+            type: "warning",
+            title: "⚠️ 動畫與文字提醒",
+            text: "如果不需要動畫，可以省略此步驟。Google Flow 圖生影時圖片上的中文字容易跑掉，若要製作動畫，建議文字留到 Canva 後製處理。"
+          }
+        },
+        {
           id: "reels-step-3",
-          title: "4. 製作 Skill（非必要）",
+          title: "5. 製作 Skill（非必要）",
           links: [
-            { label: "㊙️ 直接用ㄚ亮做的短影音生成器 Skill", internalTarget: "appendix#appendix-skill-reels" }
+            { label: "㊙️ 直接用ㄚ亮做的短影音 Skill（新版）", url: "https://gemini.google.com/customize/skills/d/1Xq-xjy0JeEIlpWkTf4uAraoSIzu1QzCs?usp=sharing" }
           ],
           prompts: [
             {
@@ -882,7 +900,7 @@ window.COURSE_DATA = {
         },
         {
           id: "reels-step-4",
-          title: "5. Google Flow 圖生影片 & Scenebuilder 串接",
+          title: "6. Google Flow 圖生影片（如果不做動畫直接跳下一步驟）",
           links: [
             { label: "🎬 前往 Google Flow 官網（flow.google）", url: "https://flow.google" }
           ],
@@ -902,7 +920,7 @@ window.COURSE_DATA = {
         },
         {
           id: "reels-step-5",
-          title: "6. 旁白語音生成方案一：Luvvoice（免登入台灣腔）",
+          title: "7. 旁白語音生成方案一：Luvvoice（免登入台灣腔）",
           links: [
             { label: "🔊 前往 Luvvoice 繁體中文官網", url: "https://luvvoice.com/zh_tw" }
           ],
@@ -916,14 +934,14 @@ window.COURSE_DATA = {
         },
         {
           id: "reels-step-6",
-          title: "7. 旁白語音生成方案二：Canva 內建錄音／手機錄音",
+          title: "8. 旁白語音生成方案二：Canva 內建錄音／手機錄音",
           bullets: [
             "在 Canva 左側工具列點選「上傳」→「錄製自己」（或用手機語音備忘錄錄音後上傳），直接照著文字稿唸出，語氣會更生動有溫度。"
           ]
         },
         {
           id: "reels-step-7",
-          title: "8. Canva 3 分鐘組裝成片",
+          title: "9. Canva 3 分鐘組裝成片",
           bullets: [
             "建立專案：開啟 Canva，建立「行動裝置影片 / Reels (1080×1920)」。",
             "匯入素材：上傳生成的每一張首幀圖（或影片片段）與 MP3 旁白音檔。",
@@ -931,6 +949,20 @@ window.COURSE_DATA = {
             "加入動態與轉場：點選圖片套用「動畫」（如：呼吸、縮放、緩慢推移）讓插畫動起來；頁面之間加上「滑動」或「溶解」轉場。",
             "上字與配樂：加上清晰大字（推薦黑底白字或亮橘色重點框）；在「音訊」加入輕快無版權背景音樂並將音量調降至 10%–15%，避免蓋過旁白。",
             "匯出：點選右上角「分享」→「下載」→「MP4 影片」，即可發布或於課堂播放。"
+          ]
+        },
+        {
+          id: "reels-step-demos",
+          title: "10. Canva 組裝生成的影片成品範例",
+          videos: [
+            {
+              src: "assets/videos/reels-dental.mp4",
+              title: "成品範例①：潔牙宣導 Reels"
+            },
+            {
+              src: "assets/videos/reels-antifraud.mp4",
+              title: "成品範例②：反詐騙宣導 Reels"
+            }
           ]
         }
       ]
@@ -1720,7 +1752,7 @@ window.COURSE_DATA = {
           id: "appendix-skill-reels",
           title: "2. 短影音分鏡表與腳本旁白生成器（Gemini Skill）",
           links: [
-            { label: "⬇️ 下載短影音分鏡腳本生成器 Skill", url: "https://gemini.google.com/customize/skills/d/159kMZNYJifxV2qsxxS52vkDsgDDpKxFE?usp=sharing" }
+            { label: "⬇️ 下載短影音分鏡腳本生成器 Skill", url: "https://gemini.google.com/customize/skills/d/1Xq-xjy0JeEIlpWkTf4uAraoSIzu1QzCs?usp=sharing" }
           ],
           prompts: [
             {

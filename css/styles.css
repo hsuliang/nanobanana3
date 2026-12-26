@@ -1580,6 +1580,43 @@ img {
   gap: 8px;
 }
 
+/* Vertical Reels Video Showcase Grid */
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 300px));
+  gap: 18px;
+  margin: 14px 0 6px;
+  justify-content: start;
+}
+.video-card {
+  margin: 0;
+  background: var(--bg-page);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.video-frame {
+  background: #0F1115;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.video-frame video {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  max-height: 520px;
+  display: block;
+  object-fit: contain;
+}
+.video-card figcaption {
+  padding: 10px 14px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  border-top: 1px solid var(--border);
+}
+
 /* Quote Picker (10 Sarcastic Quotes) */
 .quote-grid {
   display: grid;
