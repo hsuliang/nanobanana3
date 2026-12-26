@@ -618,8 +618,8 @@
               <li>
                 <span class="hl-icon" aria-hidden="true">🎁</span>
                 <div class="hl-body">
-                  <strong>六大教學延伸應用</strong>
-                  <span>貼圖、Reels、簡報、四格漫畫、榮譽卡與海報</span>
+                  <strong>七大教學延伸應用</strong>
+                  <span>貼圖、Reels、AI Agent、簡報、四格漫畫、榮譽卡與海報</span>
                 </div>
               </li>
             </ul>
@@ -809,7 +809,7 @@
           return `
             <div class="subsection">
               <h3>${escapeHTML(sub.title)}</h3>
-              ${sub.note ? `<p class="subsection-note">${escapeHTML(sub.note)}</p>` : ""}
+              ${sub.note ? `<p class="subsection-note">${escapeHTML(sub.note).replace(/\n/g, "<br>")}</p>` : ""}
               ${sub.prompt ? renderPromptCard(sub.prompt) : ""}
               ${sub.image ? renderImageGrid([sub.image]) : ""}
             </div>

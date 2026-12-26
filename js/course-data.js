@@ -15,7 +15,7 @@ window.COURSE_DATA = {
   groups: [
     { id: "start", label: "起跑準備", icon: "📋" },
     { id: "core", label: "核心實戰", icon: "🔥" },
-    { id: "extensions", label: "延伸應用（六大主題）", icon: "🉐" },
+    { id: "extensions", label: "延伸應用（七大主題）", icon: "🉐" },
     { id: "resources", label: "工具附錄", icon: "🧰" }
   ],
 
@@ -162,7 +162,7 @@ window.COURSE_DATA = {
           callout: {
             type: "warning",
             title: "⚠️ 教育帳號提醒",
-            text: "盡量避免直接用學校／教育局配發的 Google Workspace 教育帳號，避免管理員未開啟部分功能（有購買 Pro 帳號的除外）。"
+            text: "直接用服務單位配發的 Google Workspace 教育帳號亦可，應確定管理員未關閉相關功能（有購買 Pro 帳號的除外）。"
           }
         },
         {
@@ -382,12 +382,18 @@ window.COURSE_DATA = {
         },
         {
           id: "ip-step-8",
-          title: "8. 樣式移植（換帳號也能一鍵重建）",
+          title: "8. 樣式移植（換帳號也能重複使用）",
           prompts: [
             {
               id: "p-ip-migrate",
-              label: "樣式移植提示詞",
+              label: "方式一｜提示詞（可以編輯樣式）",
               text: `請將 @樣式名稱 整理成一份「一鍵重建懶人包提示詞」`
+            }
+          ],
+          subsections: [
+            {
+              title: "方式二｜產生共用連結（樣式無法編輯）",
+              note: "1. A 帳號 → 媒體庫 → 選取風格 → 共用 → 複製共用連結\n2. B 帳號 → 在網址列貼上共用連結 → 使用樣式"
             }
           ]
         }
@@ -686,7 +692,7 @@ window.COURSE_DATA = {
           prompts: [
             {
               id: "p-line-sticker",
-              label: "16 款親師溝通 LINE 貼圖提示詞",
+              label: "提示詞①（自訂文字）：16 款親師溝通 LINE 貼圖",
               usesStyleBlock: true,
               fields: [
                 {
@@ -734,6 +740,50 @@ window.COURSE_DATA = {
 5. 禁止拼貼框線、圓角卡片、格位編號、浮水印、Logo、簽名及未指定文字。
 6. 請優先確保格線規則與切割安全，不要為了構圖效果破壞格位尺寸或角色邊界。
 7. 最後只輸出一張完整圖板。`
+            },
+            {
+              id: "p-line-sticker-ai",
+              label: "提示詞②（AI 設計文字）：依主題自動設計 16 款貼圖",
+              usesStyleBlock: true,
+              fields: [
+                {
+                  token: "[角色與畫風設定]",
+                  label: "角色與畫風（可套用專屬設定）",
+                  defaultValue: "現代溫暖教育插畫風，線條俐落、色彩明快",
+                  syncWith: "styleOrArt"
+                },
+                {
+                  token: "[貼圖主題]",
+                  label: "貼圖主題",
+                  defaultValue: "老師日常生活"
+                },
+                {
+                  token: "[格位數量]",
+                  label: "格位數量與排列",
+                  defaultValue: "16 格，固定排列為 4 欄 × 4 列"
+                }
+              ],
+              text: `請生成一張可直接以固定格線切割的角色圖片圖板，不是多張分開圖片。
+
+【角色】使用 [角色與畫風設定]
+
+【圖板內容】
+- 主題：[貼圖主題]
+- 格位數量：[格位數量]。
+- 整張圖比例：1:1；每一格必須完全等寬、等高、對齊。
+- 表情與動作：請依圖板主題，為每一格自動安排明確不同、容易辨識且適合貼圖使用的表情與動作；不可重複構圖。
+- 藝術風格：[角色與畫風設定]。
+- 背景：每格都使用完全相同的純色 純白色 #FFFFFF；不可有漸層、紋理、場景、光影或陰影。
+- 文字：請依「[貼圖主題]」為每一格各自設計一組適合貼圖使用的繁體中文短句。共 16 組，每組最多 6 個中文字，內容不可重複；每格最多一組，文字必須清楚、完整留在格位內，不可跨格。
+
+【切版硬性要求】
+1. 使用精準、不可傾斜的 4 × 4 隱形格線；不要畫分隔線、外框或留白溝槽。
+2. 每格只放一個完整角色，角色置中、比例一致，不可裁到頭、手、腳、道具或文字。
+3. 每格四周至少保留約 12% 純色安全邊界；任何內容都不可跨越格位邊界或與相鄰格位重疊。
+4. 各格呈現明確不同的表情或動作，但角色身分、服裝、配色、畫風、視角與光線必須一致。
+5. 禁止拼貼框線、圓角卡片、格位編號、浮水印、Logo、簽名及未指定文字。
+6. 請優先確保格線規則與切割安全，不要為了構圖效果破壞格位尺寸或角色邊界。
+7. 最後只輸出一張完整圖板，不要附加說明文字。`
             }
           ],
           images: [
@@ -873,17 +923,190 @@ window.COURSE_DATA = {
     },
 
     // =========================================================================
-    // 6. 延伸應用～簡報
+    // 6. 延伸應用～使用 AI Agent 創作 Reels
+    // =========================================================================
+    {
+      id: "ai-agent-reels",
+      group: "extensions",
+      order: 6,
+      icon: "🤖",
+      title: "延伸應用～使用 AI Agent 創作 Reels",
+      shortTitle: "AI Agent 做 Reels",
+      subtitle: "從零開始用 Antigravity 自動裝工具、寫分鏡、生圖配音剪片並打包成專屬 Skill",
+      badge: "延伸應用 3",
+      sections: [
+        {
+          id: "agent-step-1",
+          title: "1. Antigravity 安裝與簡易設定",
+          links: [
+            { label: "⬇️ 下載並安裝 Antigravity App", url: "https://antigravity.google/?hl=zh-tw" }
+          ],
+          bullets: [
+            "建議使用個人 Gmail 帳號測試登入。",
+            "認識「權限確認彈窗」是安全機制，不是中毒。"
+          ]
+        },
+        {
+          id: "agent-step-2",
+          title: "2. 開新專案 ＋ 放入角色圖",
+          bullets: [
+            "選擇適當位置新建乾淨資料夾「Reels教學」。",
+            "建議放入 1～2 張個人 IP 角色圖。",
+            "用 Antigravity 開啟「Reels教學」資料夾。"
+          ]
+        },
+        {
+          id: "agent-step-3",
+          title: "3. 請 AI 安裝剪輯需要的程式",
+          callout: {
+            type: "info",
+            title: "自動環境建置",
+            text: "由 AI 自動檢查與安裝剪片必備小工具，並確認電腦內建繁體中文字型。"
+          },
+          prompts: [
+            {
+              id: "p-agent-env",
+              label: "環境檢查與自動安裝提示詞",
+              fields: [
+                { token: "[電腦系統]", label: "您的電腦系統", defaultValue: "Windows（或 Mac）" }
+              ],
+              text: `我用的是 [電腦系統] 電腦，待會要做 9:16 教學短影片。請幫我檢查這台電腦有沒有裝好剪片和自動處理需要的小工具，如果沒有請直接幫我裝好，並確認電腦裡有哪些粗體繁體中文字型可以用。`
+            }
+          ]
+        },
+        {
+          id: "agent-step-4",
+          title: "4. 下主題提示詞：先寫分鏡表",
+          callout: {
+            type: "tip",
+            title: "💡 先聊分鏡、不急著出片",
+            text: "先讓 AI 提出分鏡表並反問細節，確認方向再出圖，避免浪費額度重畫。"
+          },
+          prompts: [
+            {
+              id: "p-agent-storyboard",
+              label: "初版分鏡與討論提示詞",
+              fields: [
+                { token: "[短影音主題]", label: "校園教學 Reels 主題", defaultValue: "校園安全：走廊不奔跑" },
+                { token: "[分鏡鏡數]", label: "分鏡鏡數", defaultValue: "4" }
+              ],
+              text: `請看我資料夾裡的角色圖，幫我用「[短影音主題]」為主題做一則 9:16 校園教學 Reels。先幫我寫一份 [分鏡鏡數] 鏡的初版分鏡旁白，並和我討論做法，也儘量問我問題，在我定案前先不要開始生圖。`
+            }
+          ]
+        },
+        {
+          id: "agent-step-5",
+          title: "5. AI 開始問問題 → 討論定案",
+          bullets: [
+            "回覆 AI 提出的關鍵問題（例如學生年級、語氣風格、角色安排、配音或配樂方式）。",
+            "來回微調分鏡表，直到老師完全滿意定案。"
+          ]
+        },
+        {
+          id: "agent-step-6",
+          title: "6. 開始實作（生圖 ＋ 配樂配音剪片）",
+          callout: {
+            type: "info",
+            title: "全自動出片",
+            text: "送出提示詞，讓 AI 自主生圖、配無版權音樂、加上卡通圓角繁中字幕並剪成 MP4。"
+          },
+          prompts: [
+            {
+              id: "p-agent-produce",
+              label: "一鍵實作 9:16 MP4 影片提示詞",
+              fields: [
+                { token: "[生圖張數]", label: "生成卡通圖張數", defaultValue: "4" }
+              ],
+              text: `這版分鏡表定案了！請幫我開始實作，做出一支 9:16 直式 MP4 影片：
+
+參考角色圖生 [生圖張數] 張風格一致的卡通圖（圖片裡不要寫任何中文字，上下留白給字幕）。
+
+不用額外申請帳號或付費工具，直接幫我配一段輕快可愛的無版權卡通配樂，並使用台灣國語配音為主角配音（如果我有放錄音檔，就幫我把錄音和配樂混音）。
+
+加上微微推拉動態、順暢轉場，以及可愛卡通圓角框的繁體中文標題和同步字幕（自動用我電腦內建的粗體中文字型，需要的小工具請你自己處理好）。
+
+剪完後請你自己幫我檢查畫面，確認沒有方框亂碼、也沒有擋到主角的臉！`
+            }
+          ]
+        },
+        {
+          id: "agent-step-7",
+          title: "7. 產出並觀看成果",
+          bullets: [
+            "打開資料夾裡自動誕生的 .mp4 影片播放檢視。",
+            "記錄 1～2 個想微調的畫面或文字細節。"
+          ]
+        },
+        {
+          id: "agent-step-8",
+          title: "8. 導演驗收與修正（選用）",
+          callout: {
+            type: "tip",
+            title: "🎬 總導演心法",
+            text: "練習用總導演的心態開口請 AI 修正細節（字幕位置、字型符號、節奏、音量）。"
+          },
+          prompts: [
+            {
+              id: "p-agent-revise",
+              label: "導演驗收微調提示詞",
+              fields: [
+                { token: "[想調整的項目]", label: "想修正的畫面或文字細節", defaultValue: "第 2 鏡字幕往下移一點不要擋到角色" }
+              ],
+              text: `我看完成果了！請幫我修正：
+
+[想調整的項目]
+
+確認沒有方框亂碼或字幕遮臉。改完請重新輸出並幫我檢查畫面！`
+            }
+          ]
+        },
+        {
+          id: "agent-step-9",
+          title: "9. 把做法包成自己的 Skill",
+          bullets: [
+            "在同一個對話視窗裡，請 AI 把完整步驟、個人教學風格與剛才避開的坑打包成專屬 Skill。"
+          ],
+          prompts: [
+            {
+              id: "p-agent-skill",
+              label: "打包專屬 Reels Skill 提示詞",
+              text: `太棒了！請把我們剛剛從檢查環境、先寫分鏡並儘量問我問題、生圖不寫中文字、自動配無版權音樂、為主角配音、加上卡通圓角繁中字幕並自動檢查亂碼，以及剛剛修正過的避坑經驗，打包成一個這個專案專屬、以後可以重複使用的 Skill！`
+            }
+          ]
+        },
+        {
+          id: "agent-step-10",
+          title: "10. 開新對話測試自己的 Skill",
+          bullets: [
+            "在同一專案點選「開新對話（New Chat）」徹底清空舊記憶，換一個全新主題測試。",
+            "親眼見證自製 Skill 自動啟動！"
+          ],
+          prompts: [
+            {
+              id: "p-agent-test-skill",
+              label: "新對話測試自製 Skill 提示詞",
+              fields: [
+                { token: "[新主題]", label: "全新 Reels 主題", defaultValue: "過馬路安全" }
+              ],
+              text: `用我剛剛建立的教學 Reels Skill，幫我用「[新主題]」規劃一則新的教學 Reels！`
+            }
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // 7. 延伸應用～簡報
     // =========================================================================
     {
       id: "slides",
       group: "extensions",
-      order: 6,
+      order: 7,
       icon: "👌",
       title: "延伸應用～專屬教學簡報",
       shortTitle: "專屬簡報模板",
       subtitle: "三步完成 16:9 簡報外框四件套、4×4 動作插圖表，附全自動簡報設計師",
-      badge: "延伸應用 3",
+      badge: "延伸應用 4",
       sections: [
         {
           id: "slides-step-1",
@@ -1123,12 +1346,12 @@ window.COURSE_DATA = {
     {
       id: "comic",
       group: "extensions",
-      order: 7,
+      order: 8,
       icon: "🗯️",
       title: "延伸應用～四格漫畫與懶人包",
       shortTitle: "四格漫畫與懶人包",
       subtitle: "三種教學視覺化模式：短文本直出四格漫畫、長文本先拆解、角色導覽式重點懶人包",
-      badge: "延伸應用 4",
+      badge: "延伸應用 5",
       sections: [
         {
           id: "comic-short",
@@ -1247,12 +1470,12 @@ window.COURSE_DATA = {
     {
       id: "honor-board",
       group: "extensions",
-      order: 8,
+      order: 9,
       icon: "🏆",
       title: "延伸應用～榮譽卡與佈告欄",
       shortTitle: "榮譽卡與佈告欄",
       subtitle: "專屬 IP 班級集點卡、榮譽獎狀空白版型與 2×2 護貝剪裁裝飾組",
-      badge: "延伸應用 5",
+      badge: "延伸應用 6",
       sections: [
         {
           id: "honor-card",
@@ -1329,12 +1552,12 @@ window.COURSE_DATA = {
     {
       id: "poster-social",
       group: "extensions",
-      order: 9,
+      order: 10,
       icon: "📢",
       title: "延伸應用～海報 / 通知 / 社群",
       shortTitle: "海報與社群圖卡",
       subtitle: "免後製直出活動海報與社群金句圖卡，再附 10 句厭世金句一鍵套用",
-      badge: "延伸應用 6",
+      badge: "延伸應用 7",
       sections: [
         {
           id: "poster-event",
@@ -1427,7 +1650,7 @@ window.COURSE_DATA = {
     {
       id: "appendix",
       group: "resources",
-      order: 10,
+      order: 11,
       icon: "⛽",
       title: "附錄／資源：Skill、畫風庫與穩定度心法",
       shortTitle: "附錄與 15 種畫風庫",
