@@ -145,9 +145,9 @@
   }
 
   function getSelectedArtStyle() {
-    const custom = (state.settings.customArtStyle || "").trim();
-    if (custom) {
-      return { id: "__custom__", name: custom, prompt: custom, isCustom: true };
+    if (state.settings.artStyleId === "__custom__") {
+      const custom = (state.settings.customArtStyle || "").trim();
+      return custom ? { id: "__custom__", name: custom, prompt: custom, isCustom: true } : null;
     }
     if (!state.settings.artStyleId) return null;
     return DATA.artStyles.find((s) => s.id === state.settings.artStyleId) || null;
@@ -206,18 +206,26 @@
   }
 
   function initSettingsPanel() {
-    // Populate art styles dropdown
+    // Populate art styles dropdown (15 presets + custom option at bottom)
     DATA.artStyles.forEach((style) => {
       const opt = document.createElement("option");
       opt.value = style.id;
       opt.textContent = style.name;
       el.settingArtStyle.appendChild(opt);
     });
+    const customOpt = document.createElement("option");
+    customOpt.value = "__custom__";
+    customOpt.textContent = "✏️ 自訂藝術風格...";
+    el.settingArtStyle.appendChild(customOpt);
 
     // Hydrate values
+    if (state.settings.customArtStyle && !state.settings.artStyleId) {
+      state.settings.artStyleId = "__custom__";
+    }
     el.settingStyleName.value = state.settings.styleName || "";
     el.settingArtStyle.value = state.settings.artStyleId || "";
     el.settingCustomArtStyle.value = state.settings.customArtStyle || "";
+    el.settingCustomArtStyle.hidden = el.settingArtStyle.value !== "__custom__";
     el.settingPersona.value = state.settings.persona || "";
     updateSettingsStatus();
 
@@ -235,7 +243,8 @@
 
       state.settings.styleName = valid ? rawStyle : "";
       state.settings.artStyleId = el.settingArtStyle.value;
-      state.settings.customArtStyle = el.settingCustomArtStyle.value.trim();
+      state.settings.customArtStyle =
+        el.settingArtStyle.value === "__custom__" ? el.settingCustomArtStyle.value.trim() : "";
       state.settings.persona = el.settingPersona.value.trim();
       saveJSON(STORAGE_KEYS.SETTINGS, state.settings);
       updateSettingsStatus();
@@ -245,17 +254,16 @@
     };
 
     el.settingArtStyle.addEventListener("change", () => {
-      if (el.settingArtStyle.value) {
+      const isCustom = el.settingArtStyle.value === "__custom__";
+      el.settingCustomArtStyle.hidden = !isCustom;
+      if (isCustom) {
+        el.settingCustomArtStyle.focus();
+      } else {
         el.settingCustomArtStyle.value = "";
       }
       applySettingsUpdate();
     });
-    el.settingCustomArtStyle.addEventListener("input", () => {
-      if (el.settingCustomArtStyle.value.trim()) {
-        el.settingArtStyle.value = "";
-      }
-      applySettingsUpdate();
-    });
+    el.settingCustomArtStyle.addEventListener("input", applySettingsUpdate);
     el.settingPersona.addEventListener("input", applySettingsUpdate);
     el.settingStyleName.addEventListener("input", applySettingsUpdate);
 
@@ -284,6 +292,7 @@
       el.settingStyleError.hidden = true;
       el.settingArtStyle.value = "";
       el.settingCustomArtStyle.value = "";
+      el.settingCustomArtStyle.hidden = true;
       el.settingPersona.value = "";
       saveJSON(STORAGE_KEYS.SETTINGS, state.settings);
       updateSettingsStatus();
@@ -1288,6 +1297,7 @@
           state.settings.customArtStyle = "";
           el.settingArtStyle.value = sid;
           el.settingCustomArtStyle.value = "";
+          el.settingCustomArtStyle.hidden = true;
           saveJSON(STORAGE_KEYS.SETTINGS, state.settings);
           updateSettingsStatus();
           syncStyleGalleryCards();
