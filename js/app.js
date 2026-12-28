@@ -22,6 +22,7 @@
     settings: loadJSON(STORAGE_KEYS.SETTINGS, {
       styleName: "",
       artStyleId: "",
+      customArtStyle: "",
       persona: ""
     }),
     progress: loadJSON(STORAGE_KEYS.PROGRESS, {
@@ -71,6 +72,7 @@
     settingStyleName: document.getElementById("setting-style-name"),
     settingStyleError: document.getElementById("setting-style-error"),
     settingArtStyle: document.getElementById("setting-art-style"),
+    settingCustomArtStyle: document.getElementById("setting-custom-art-style"),
     settingPersona: document.getElementById("setting-persona"),
     resetSettingsBtn: document.getElementById("reset-settings-btn"),
     settingsStatus: document.getElementById("settings-status"),
@@ -143,6 +145,10 @@
   }
 
   function getSelectedArtStyle() {
+    const custom = (state.settings.customArtStyle || "").trim();
+    if (custom) {
+      return { id: "__custom__", name: custom, prompt: custom, isCustom: true };
+    }
     if (!state.settings.artStyleId) return null;
     return DATA.artStyles.find((s) => s.id === state.settings.artStyleId) || null;
   }
@@ -188,7 +194,7 @@
     } else {
       el.settingsDialog.setAttribute("open", "");
     }
-    el.settingStyleName.focus();
+    el.settingArtStyle.focus();
   }
 
   function closeSettingsDialog() {
@@ -211,10 +217,11 @@
     // Hydrate values
     el.settingStyleName.value = state.settings.styleName || "";
     el.settingArtStyle.value = state.settings.artStyleId || "";
+    el.settingCustomArtStyle.value = state.settings.customArtStyle || "";
     el.settingPersona.value = state.settings.persona || "";
     updateSettingsStatus();
 
-    const onSettingChange = () => {
+    const applySettingsUpdate = () => {
       const rawStyle = el.settingStyleName.value.trim();
       const valid = isValidStyleName(rawStyle);
       el.settingStyleName.classList.toggle("is-invalid", !valid);
@@ -228,6 +235,7 @@
 
       state.settings.styleName = valid ? rawStyle : "";
       state.settings.artStyleId = el.settingArtStyle.value;
+      state.settings.customArtStyle = el.settingCustomArtStyle.value.trim();
       state.settings.persona = el.settingPersona.value.trim();
       saveJSON(STORAGE_KEYS.SETTINGS, state.settings);
       updateSettingsStatus();
@@ -236,9 +244,20 @@
       syncStyleGalleryCards();
     };
 
-    el.settingStyleName.addEventListener("input", onSettingChange);
-    el.settingArtStyle.addEventListener("change", onSettingChange);
-    el.settingPersona.addEventListener("input", onSettingChange);
+    el.settingArtStyle.addEventListener("change", () => {
+      if (el.settingArtStyle.value) {
+        el.settingCustomArtStyle.value = "";
+      }
+      applySettingsUpdate();
+    });
+    el.settingCustomArtStyle.addEventListener("input", () => {
+      if (el.settingCustomArtStyle.value.trim()) {
+        el.settingArtStyle.value = "";
+      }
+      applySettingsUpdate();
+    });
+    el.settingPersona.addEventListener("input", applySettingsUpdate);
+    el.settingStyleName.addEventListener("input", applySettingsUpdate);
 
     el.openSettingsBtn.addEventListener("click", () => {
       closeMobileSidebar();
@@ -259,11 +278,12 @@
     });
 
     el.resetSettingsBtn.addEventListener("click", () => {
-      state.settings = { styleName: "", artStyleId: "", persona: "" };
+      state.settings = { styleName: "", artStyleId: "", customArtStyle: "", persona: "" };
       el.settingStyleName.value = "";
       el.settingStyleName.classList.remove("is-invalid");
       el.settingStyleError.hidden = true;
       el.settingArtStyle.value = "";
+      el.settingCustomArtStyle.value = "";
       el.settingPersona.value = "";
       saveJSON(STORAGE_KEYS.SETTINGS, state.settings);
       updateSettingsStatus();
@@ -1265,7 +1285,9 @@
         const st = DATA.artStyles.find((s) => s.id === sid);
         if (st) {
           state.settings.artStyleId = sid;
+          state.settings.customArtStyle = "";
           el.settingArtStyle.value = sid;
+          el.settingCustomArtStyle.value = "";
           saveJSON(STORAGE_KEYS.SETTINGS, state.settings);
           updateSettingsStatus();
           syncStyleGalleryCards();

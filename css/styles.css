@@ -606,6 +606,9 @@ img {
   font-size: 0.9rem;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
+.settings-sub-input {
+  margin-top: 7px;
+}
 .settings-field input:focus,
 .settings-field select:focus {
   outline: none;
