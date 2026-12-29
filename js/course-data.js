@@ -194,7 +194,7 @@ window.COURSE_DATA = {
       icon: "🧑‍🎨",
       title: "從自畫像到三視圖，打造專屬 IP 樣式庫",
       shortTitle: "專屬 IP 樣式庫",
-      subtitle: "8 個實戰步驟：把老師照片變成可重複呼叫、多角度不走鐘的品牌 IP",
+      subtitle: "9 個實戰步驟：把老師照片變成可重複呼叫、多角度不走鐘的品牌 IP",
       badge: "核心實戰 1",
       sections: [
         {
@@ -394,6 +394,22 @@ window.COURSE_DATA = {
             {
               title: "方式二｜產生共用連結（樣式無法編輯）",
               note: "1. A 帳號 → 媒體庫 → 選取風格 → 共用 → 複製共用連結\n2. B 帳號 → 在網址列貼上共用連結 → 使用樣式"
+            }
+          ]
+        },
+        {
+          id: "ip-step-9",
+          title: "9. 你也可以這樣做",
+          orderedBullets: [
+            "把步驟 1 的提示詞貼到其他的 AI（如 [ChatGPT](https://chatgpt.com/)）生成 IP 圖檔及三視圖。",
+            "把生成的圖檔及三視圖上傳到 Gemini 的新對話中。",
+            "輸入下方提示詞："
+          ],
+          prompts: [
+            {
+              id: "p-ip-import-style",
+              label: "根據附圖生成樣式提示詞",
+              text: `請根據附圖生成樣式，並提供樣式名稱讓我選擇`
             }
           ]
         }
@@ -1902,7 +1918,13 @@ window.COURSE_DATA = {
         {
           id: "appendix-styles",
           title: "3. 15 種精選藝術風格庫（可一鍵複製或設為側欄預設畫風）",
-          styleGallery: true
+          styleGallery: true,
+          afterLinks: {
+            title: "🎨 更多藝術風格資源",
+            links: [
+              { label: "🌐 更多藝術風格資源（muse.52hal.cc）", url: "https://muse.52hal.cc/" }
+            ]
+          }
         },
         {
           id: "appendix-stability",

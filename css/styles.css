@@ -1710,6 +1710,18 @@ img {
   flex-wrap: wrap;
 }
 
+.after-links-box {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border);
+}
+.after-links-title {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
 /* Prev / Next Unit Navigation */
 .unit-pager {
   display: flex;

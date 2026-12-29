@@ -818,15 +818,22 @@
       </ul>`;
     }
 
+    const renderInlineLinks = (str) =>
+      escapeHTML(str).replace(
+        /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+        '<a href="$2" target="_blank" rel="noopener noreferrer">$1 ↗</a>'
+      );
+
     if (sec.bullets && sec.bullets.length > 0) {
-      const renderInlineLinks = (str) =>
-        escapeHTML(str).replace(
-          /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
-          '<a href="$2" target="_blank" rel="noopener noreferrer">$1 ↗</a>'
-        );
       body += `<ul class="content-bullets">
         ${sec.bullets.map((b) => `<li>${renderInlineLinks(b)}</li>`).join("")}
       </ul>`;
+    }
+
+    if (sec.orderedBullets && sec.orderedBullets.length > 0) {
+      body += `<ol class="content-bullets">
+        ${sec.orderedBullets.map((b) => `<li>${renderInlineLinks(b)}</li>`).join("")}
+      </ol>`;
     }
 
     if (sec.prompts && sec.prompts.length > 0) {
@@ -898,6 +905,22 @@
               `;
             })
             .join("")}
+        </div>
+      `;
+    }
+
+    if (sec.afterLinks && sec.afterLinks.links && sec.afterLinks.links.length > 0) {
+      body += `
+        <div class="after-links-box">
+          ${sec.afterLinks.title ? `<h3 class="after-links-title">${escapeHTML(sec.afterLinks.title)}</h3>` : ""}
+          <div class="link-row">
+            ${sec.afterLinks.links
+              .map(
+                (lnk) =>
+                  `<a href="${escapeHTML(lnk.url)}" class="link-chip" target="_blank" rel="noopener noreferrer">${escapeHTML(lnk.label)} ↗</a>`
+              )
+              .join("")}
+          </div>
         </div>
       `;
     }
