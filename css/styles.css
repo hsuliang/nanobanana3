@@ -407,54 +407,58 @@ img {
   gap: 8px;
 }
 
-.slides-quick-btn {
-  width: 100%;
+.sidebar-quick-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.quick-mini-btn {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 12px;
+  justify-content: center;
+  padding: 8px 10px;
   border-radius: var(--radius-md);
   border: 1.5px solid var(--border-strong);
   background: var(--bg-surface-alt);
   color: var(--text-primary);
   text-decoration: none;
+  text-align: center;
   box-shadow: var(--shadow-sm);
   transition: border-color 0.15s, background 0.15s, transform 0.12s;
 }
-.slides-quick-btn:hover {
+.quick-mini-btn:hover {
   border-color: var(--accent-orange);
   background: var(--bg-hover);
   transform: translateY(-1px);
   text-decoration: none;
 }
-.slides-quick-text {
+.quick-mini-btn--share {
+  background: var(--accent-soft);
+  border-color: rgba(232, 89, 42, 0.35);
+}
+.quick-mini-btn--share:hover {
+  border-color: var(--accent-orange);
+  background: var(--accent-soft);
+}
+.quick-mini-text {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  gap: 2px;
   min-width: 0;
 }
-.slides-quick-text strong {
+.quick-mini-text strong {
   font-size: 0.85rem;
   font-weight: 800;
   color: var(--text-primary);
-  line-height: 1.25;
+  line-height: 1.2;
 }
-.slides-quick-text span {
-  font-size: 0.73rem;
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.slides-quick-pill {
-  flex-shrink: 0;
-  font-size: 0.71rem;
+.quick-mini-text span {
+  font-size: 0.72rem;
   font-weight: 800;
-  padding: 3px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-strong);
   color: var(--accent-deep);
+  line-height: 1.2;
 }
 
 /* Compact Personal Settings Trigger Button (Sidebar) */
