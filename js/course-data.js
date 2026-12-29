@@ -1535,7 +1535,7 @@ window.COURSE_DATA = {
       icon: "🗯️",
       title: "延伸應用～四格漫畫與懶人包",
       shortTitle: "四格漫畫與懶人包",
-      subtitle: "三種教學視覺化模式：短文本直出四格漫畫、長文本先拆解、角色導覽式重點懶人包",
+      subtitle: "三種教學視覺化模式（短文本、長文本、角色導覽懶人包），外加 Skill 結合樣式的成語漫畫技巧",
       badge: "延伸應用 6",
       sections: [
         {
@@ -1644,6 +1644,35 @@ window.COURSE_DATA = {
           ],
           images: [
             { src: "assets/images/comic-2.jpg", caption: "角色導覽式重點懶人包範例" }
+          ]
+        },
+        {
+          id: "comic-skill-style",
+          title: "4. 技能結合樣式使用技巧",
+          orderedBullets: [
+            "安裝 SKILL：[成語四格漫畫](https://gemini.google.com/customize/skills/d/1GSpu-5nbEggAcfikZz_TqoJhV4AZL5mJ?usp=sharing)",
+            "搭配已建立的專屬 IP 樣式，在 Gemini 中輸入下方提示詞即可一鍵出圖："
+          ],
+          prompts: [
+            {
+              id: "p-comic-idiom-skill",
+              label: "成語四格漫畫 Skill＋樣式提示詞",
+              usesStyleBlock: true,
+              fields: [
+                {
+                  token: "[樣式名稱]",
+                  label: "你的樣式名稱（可套用專屬設定）",
+                  defaultValue: "@my-style",
+                  syncWith: "style"
+                },
+                {
+                  token: "[你要畫的成語]",
+                  label: "你要畫的成語",
+                  defaultValue: "畫蛇添足"
+                }
+              ],
+              text: `@campus-idiom-comic 使用 [樣式名稱] 畫一張成語漫畫：[你要畫的成語]`
+            }
           ]
         }
       ]
