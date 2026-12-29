@@ -30,7 +30,8 @@
       checks: {}
     }),
     promptInputs: loadJSON(STORAGE_KEYS.PROMPT_INPUTS, {}),
-    customOverrides: {} // per-prompt free-edit text in session
+    customOverrides: {}, // per-prompt free-edit text in session
+    navGroupOpen: {} // collapsible sidebar groups state
   };
 
   function loadJSON(key, fallback) {
@@ -556,20 +557,110 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Sidebar Navigation Rendering (Clean Flat 01-10 List)
+  // Sidebar Navigation Rendering (01-10 with Collapsible Subgroups)
   // ---------------------------------------------------------------------------
+  function buildNavEntries() {
+    const entries = [];
+    let topNum = 0;
+    let i = 0;
+
+    while (i < DATA.units.length) {
+      const u = DATA.units[i];
+      if (u.navGroup && DATA.navGroups && DATA.navGroups[u.navGroup]) {
+        topNum += 1;
+        const gid = u.navGroup;
+        const groupMeta = DATA.navGroups[gid];
+        const children = [];
+        let subIdx = 0;
+        while (i < DATA.units.length && DATA.units[i].navGroup === gid) {
+          subIdx += 1;
+          children.push({
+            unit: DATA.units[i],
+            subNum: `${topNum}-${subIdx}`
+          });
+          i += 1;
+        }
+        entries.push({
+          type: "group",
+          id: gid,
+          num: String(topNum).padStart(2, "0"),
+          title: groupMeta.title,
+          children
+        });
+      } else {
+        topNum += 1;
+        entries.push({
+          type: "unit",
+          num: String(topNum).padStart(2, "0"),
+          unit: u
+        });
+        i += 1;
+      }
+    }
+    return entries;
+  }
+
   function renderSidebarNav() {
     const homeActive = state.route === "home" ? "is-active" : "";
-    const itemsHTML = DATA.units
-      .map((u, idx) => {
-        const num = String(idx + 1).padStart(2, "0");
+    const entries = buildNavEntries();
+
+    const itemsHTML = entries
+      .map((entry) => {
+        if (entry.type === "group") {
+          const hasActiveChild = entry.children.some((c) => c.unit.id === state.route);
+          const isOpen = !!state.navGroupOpen[entry.id];
+          const allDone = entry.children.every((c) => state.progress.units[c.unit.id]);
+
+          const subItemsHTML = entry.children
+            .map(({ unit: u, subNum }) => {
+              const active = state.route === u.id ? "is-active" : "";
+              const done = state.progress.units[u.id];
+              return `
+                <li>
+                  <a href="#${u.id}" class="nav-sublink ${active}" data-nav="${u.id}">
+                    <span class="nav-link-left">
+                      <span class="nav-subnum">${subNum}</span>
+                      <span class="nav-link-text">${escapeHTML(u.shortTitle)}</span>
+                    </span>
+                    ${done ? `<span class="nav-done-badge" title="已完成">✓</span>` : ""}
+                  </a>
+                </li>
+              `;
+            })
+            .join("");
+
+          return `
+            <li class="nav-group ${isOpen ? "is-open" : ""}">
+              <button
+                type="button"
+                class="nav-group-btn ${hasActiveChild ? "has-active-child" : ""}"
+                data-toggle-nav-group="${entry.id}"
+                aria-expanded="${isOpen ? "true" : "false"}"
+              >
+                <span class="nav-link-left">
+                  <span class="nav-num">${entry.num}</span>
+                  <span class="nav-link-text">${escapeHTML(entry.title)}</span>
+                </span>
+                <span class="nav-group-right">
+                  ${allDone ? `<span class="nav-done-badge" title="全部已完成">✓</span>` : ""}
+                  <span class="nav-group-chevron" aria-hidden="true">▾</span>
+                </span>
+              </button>
+              <ul class="nav-sublist" ${isOpen ? "" : "hidden"}>
+                ${subItemsHTML}
+              </ul>
+            </li>
+          `;
+        }
+
+        const u = entry.unit;
         const active = state.route === u.id ? "is-active" : "";
         const done = state.progress.units[u.id];
         return `
           <li>
             <a href="#${u.id}" class="nav-link ${active}" data-nav="${u.id}">
               <span class="nav-link-left">
-                <span class="nav-num">${num}</span>
+                <span class="nav-num">${entry.num}</span>
                 <span class="nav-link-text">${escapeHTML(u.shortTitle)}</span>
               </span>
               ${done ? `<span class="nav-done-badge" title="已完成">✓</span>` : ""}
@@ -599,9 +690,13 @@
     const totalPrompts = countAllPrompts();
     const handle = formatStyleHandle(state.settings.styleName);
 
-    const roadmapHTML = DATA.units
-      .map((u, idx) => {
-        const num = String(idx + 1).padStart(2, "0");
+    const roadmapHTML = buildNavEntries()
+      .flatMap((entry) =>
+        entry.type === "group"
+          ? entry.children.map(({ unit: u, subNum }) => ({ u, num: subNum }))
+          : [{ u: entry.unit, num: entry.num }]
+      )
+      .map(({ u, num }) => {
         const isDone = !!state.progress.units[u.id];
         return `
           <a href="#${u.id}" class="roadmap-pill ${isDone ? "is-done" : ""}" data-nav="${u.id}">
@@ -999,6 +1094,10 @@
     state.route = validUnit ? validUnit.id : "home";
     state.sectionAnchor = anchor || null;
 
+    if (validUnit && validUnit.navGroup) {
+      state.navGroupOpen[validUnit.navGroup] = true;
+    }
+
     if (pushHash) {
       const nextHash = state.sectionAnchor ? `#${state.route}#${state.sectionAnchor}` : `#${state.route}`;
       if (location.hash !== nextHash) {
@@ -1189,6 +1288,15 @@
 
     // Click delegation across the document
     document.addEventListener("click", async (e) => {
+      // Toggle collapsible sidebar nav group
+      const navGroupBtn = e.target.closest("[data-toggle-nav-group]");
+      if (navGroupBtn) {
+        const gid = navGroupBtn.getAttribute("data-toggle-nav-group");
+        state.navGroupOpen[gid] = !state.navGroupOpen[gid];
+        renderSidebarNav();
+        return;
+      }
+
       // Internal hash navigation links
       const navEl = e.target.closest("[data-nav]");
       if (navEl) {
