@@ -1043,6 +1043,35 @@ window.COURSE_DATA = {
               id: "p-reels-skill",
               label: "轉成 Gemini Skill",
               text: `將以上的步驟製作成 Gemini Skill`
+            },
+            {
+              id: "p-reels-skill-style",
+              label: "技能結合樣式使用技巧",
+              usesStyleBlock: true,
+              fields: [
+                {
+                  token: "[Reels主題]",
+                  label: "Reels 主題",
+                  defaultValue: "登革熱防治"
+                },
+                {
+                  token: "[你的樣式名稱]",
+                  label: "你的樣式名稱（可套用專屬設定）",
+                  defaultValue: "@my-style",
+                  syncWith: "style"
+                },
+                {
+                  token: "[Reels長度]",
+                  label: "Reels 長度",
+                  defaultValue: "30秒"
+                },
+                {
+                  token: "[分鏡幕數]",
+                  label: "分鏡幕數",
+                  defaultValue: "4"
+                }
+              ],
+              text: `@reels-storyboard-workflow 主題：[Reels主題]，使用 [你的樣式名稱]，Reels 長度：[Reels長度]，分鏡幕數：[分鏡幕數] 幕`
             }
           ]
         },
